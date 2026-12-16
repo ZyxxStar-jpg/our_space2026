@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>05.09.26 // Our Private Space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #06050b;
+      --surface: rgba(18, 15, 31, 0.78);
+      --border: rgba(186, 134, 252, 0.22);
+      --border-bright: rgba(236, 72, 153, 0.45);
+      --text-main: #f7f4ff;
+      --text-muted: #9e95be;
+      --purple: #a855f7;
+      --pink: #ec4899;
+      --cyan: #38bdf8;
+      --glow-purple: rgba(168, 85, 247, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 18px 14px 56px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .aurora-bg {
+      position: fixed;
+      inset: -20%;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 22% 22%, rgba(168, 85, 247, 0.24), transparent 42%),
+        radial-gradient(circle at 80% 28%, rgba(236, 72, 153, 0.2), transparent 44%),
+        radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.14), transparent 48%);
+      filter: blur(28px);
+      animation: auroraFloat 16s ease-in-out infinite alternate;
+    }
+
+    body.role-Her .aurora-bg {
+      background:
+        radial-gradient(circle at 22% 20%, rgba(236, 72, 153, 0.28), transparent 44%),
+        radial-gradient(circle at 82% 32%, rgba(168, 85, 247, 0.2), transparent 46%),
+        radial-gradient(circle at 50% 85%, rgba(244, 114, 182, 0.14), transparent 48%);
+    }
+
+    body.role-Him .aurora-bg {
+      background:
+        radial-gradient(circle at 22% 20%, rgba(56, 189, 248, 0.24), transparent 44%),
+        radial-gradient(circle at 82% 32%, rgba(168, 85, 247, 0.2), transparent 46%),
+        radial-gradient(circle at 50% 85%, rgba(125, 211, 252, 0.12), transparent 48%);
+    }
+
+    @keyframes auroraFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-2%, 2.5%) scale(1.04); }
+      100% { transform: translate(2%, -1.5%) scale(1.02); }
+    }
+
+    .crescent-moon {
+      position: fixed;
+      top: 28px;
+      right: 32px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      box-shadow: -10px 8px 0 0 rgba(245, 232, 255, 0.82);
+      filter: drop-shadow(0 0 18px rgba(216, 180, 254, 0.55));
+      opacity: 0.72;
+      pointer-events: none;
+      z-index: 0;
+      animation: moonGlow 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes moonGlow {
+      from { opacity: 0.58; transform: translateY(0px) rotate(-6deg); }
+      to { opacity: 0.85; transform: translateY(-4px) rotate(-2deg); }
+    }
+
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1px 1px at 20px 30px, rgba(255,255,255,0.5), transparent),
+        radial-gradient(1.5px 1.5px at 90px 140px, rgba(216,180,254,0.55), transparent),
+        radial-gradient(1px 1px at 210px 80px, rgba(255,255,255,0.4), transparent),
+        radial-gradient(1.5px 1.5px at 320px 220px, rgba(244,114,182,0.5), transparent);
+      background-size: 380px 320px;
+      animation: drift 40s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes drift {
+      from { transform: translateY(0); }
+      to { transform: translateY(-320px); }
+    }
+
+    .shooting-stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .shooting-star {
+      position: absolute;
+      width: 110px;
+      height: 1.5px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.9), rgba(216, 180, 254, 0.35), transparent);
+      border-radius: 999px;
+      opacity: 0;
+      transform: rotate(-32deg);
+      animation: shoot 9s ease-in-out infinite;
+    }
+
+    .shooting-star:nth-child(1) { top: 12%; left: 72%; animation-delay: 1.5s; }
+    .shooting-star:nth-child(2) { top: 28%; left: 88%; animation-delay: 5.8s; }
+
+    @keyframes shoot {
+      0%, 78% { opacity: 0; transform: translate(0, 0) rotate(-32deg); }
+      82% { opacity: 0.95; }
+      92%, 100% { opacity: 0; transform: translate(-340px, 210px) rotate(-32deg); }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .lock-screen {
+      margin-top: 12vh;
+      padding: 40px 28px;
+      text-align: center;
+      animation: fadeUp 0.6s ease;
+    }
+
+    .lock-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.14);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      color: #d8b4fe;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .serif-title {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 2.35rem;
+      font-weight: 400;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #ffffff 20%, #e9d5ff 60%, #f9a8d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .lock-sub {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 26px;
+    }
+
+    .lock-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrap input {
+      padding-right: 46px;
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 8px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1;
+    }
+
+    .toggle-pass-btn:hover { color: var(--text-main); }
+
+    input, textarea {
+      width: 100%;
+      background: rgba(10, 8, 20, 0.78);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 14px;
+      padding: 12px 15px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+    }
+
+    textarea {
+      min-height: 98px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease, opacity 0.2s;
+    }
+
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: #fff;
+      box-shadow: 0 8px 25px var(--glow-purple);
+    }
+
+    .error-msg {
+      color: #fb7185;
+      font-size: 0.85rem;
+      min-height: 20px;
+      margin-top: 10px;
+    }
+
+    #app-space {
+      display: none;
+      animation: fadeUp 0.5s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 4px 2px;
+      flex-wrap: wrap;
+    }
+
+    .header-left h1 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.9rem;
+      font-weight: 400;
+      background: linear-gradient(135deg, #fff, #e9d5ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .days-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: #d8b4fe;
+      margin-top: 2px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+      display: inline-block;
+      animation: pulse 2s infinite;
+    }
+
+    .offline-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #64748b;
+      display: inline-block;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      border-radius: 12px;
+    }
+
+    .btn-ghost:hover { color: var(--text-main); }
+
+    .music-toggle-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .music-toggle-btn.is-on {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(236, 72, 153, 0.35));
+      border-color: var(--border-bright);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(236, 72, 153, 0.28);
+    }
+
+    .music-player-card {
+      padding: 15px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .music-left-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .vinyl-disc {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: radial-gradient(circle at center, #f9a8d4 0 4px, #1e1633 5px 8px, #0a0814 9px 100%);
+      border: 1.5px solid rgba(216, 180, 254, 0.45);
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.3);
+      position: relative;
+      animation: spinVinyl 6s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .vinyl-disc::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+    }
+
+    .vinyl-disc.is-spinning { animation-play-state: running; }
+
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .music-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .music-now-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 12px;
+      opacity: 0.35;
+      transition: opacity 0.2s;
+    }
+
+    .eq-bars.is-playing { opacity: 1; }
+
+    .eq-bars span {
+      width: 2.5px;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #f9a8d4, #a855f7);
+    }
+
+    .eq-bars.is-playing span:nth-child(1) { animation: eqBounce 0.65s ease-in-out infinite alternate; }
+    .eq-bars.is-playing span:nth-child(2) { animation: eqBounce 0.45s ease-in-out 0.15s infinite alternate; }
+    .eq-bars.is-playing span:nth-child(3) { animation: eqBounce 0.75s ease-in-out 0.3s infinite alternate; }
+    .eq-bars.is-playing span:nth-child(4) { animation: eqBounce 0.55s ease-in-out 0.1s infinite alternate; }
+
+    @keyframes eqBounce {
+      from { height: 3px; }
+      to { height: 12px; }
+    }
+
+    .music-now-sub {
+      font-size: 0.78rem;
+      color: #c4b5fd;
+      margin-top: 2px;
+    }
+
+    .live-status-card {
+      padding: 15px 18px;
+      margin-bottom: 14px;
+    }
+
+    .live-status-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #d8b4fe;
+      font-weight: 700;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .status-box {
+      background: rgba(10, 8, 20, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 15px;
+      padding: 11px 13px;
+    }
+
+    .status-box.him-box { border-left: 3px solid var(--cyan); }
+    .status-box.her-box { border-left: 3px solid var(--pink); }
+
+    .status-box-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .status-who {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .presence-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.16);
+      color: #94a3b8;
+    }
+
+    .presence-pill.is-online {
+      background: rgba(74, 222, 128, 0.14);
+      color: #86efac;
+    }
+
+    .status-current {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.35;
+    }
+
+    .status-updated {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .status-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .preset-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .preset-chip:hover,
+    .preset-chip.active {
+      background: rgba(168, 85, 247, 0.24);
+      border-color: var(--purple);
+      color: #f3e8ff;
+    }
+
+    .status-custom-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .status-custom-row input {
+      padding: 9px 13px;
+      font-size: 0.84rem;
+      border-radius: 12px;
+    }
+
+    .status-custom-row button {
+      padding: 9px 14px;
+      font-size: 0.82rem;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    .room-banner {
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+
+    .room-banner.him-room { border-left: 4px solid var(--cyan); }
+    .room-banner.her-room { border-left: 4px solid var(--pink); }
+
+    .room-tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .him-room .room-tag { color: #7dd3fc; }
+    .her-room .room-tag { color: #f9a8d4; }
+
+    .room-title { font-size: 1rem; font-weight: 600; }
+    .room-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+    .section-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      padding: 6px;
+      margin-bottom: 16px;
+      border-radius: 18px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 8px;
+      border-radius: 13px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(236, 72, 153, 0.28));
+      border: 1px solid rgba(236, 72, 153, 0.42);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(168, 85, 247, 0.22);
+    }
+
+    .tab-panel { display: none; animation: fadeUp 0.28s ease; }
+    .tab-panel.active { display: block; }
+    .btn-send { padding: 12px 18px; white-space: nowrap; }
+    .composer { padding: 18px; margin-bottom: 16px; }
+
+    .section-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #d8b4fe;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .mood-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .mood-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .mood-chip.selected {
+      background: rgba(168, 85, 247, 0.24);
+      border-color: var(--purple);
+      color: #f3e8ff;
+    }
+
+    .composer-footer {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .posting-as { font-size: 0.8rem; color: var(--text-muted); }
+
+    .journal-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .journal-card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+    }
+
+    .journal-card.from-Him { border-left: 3px solid var(--cyan); }
+    .journal-card.from-Her { border-left: 3px solid var(--pink); }
+
+    .journal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+    }
+
+    .author-tag {
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
+
+    .from-Him .author-tag { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
+    .from-Her .author-tag { background: rgba(236, 72, 153, 0.16); color: #f9a8d4; }
+    .mood-badge { color: #d8b4fe; margin-left: 6px; font-weight: 500; }
+    .journal-time { color: var(--text-muted); font-size: 0.75rem; }
+
+    .journal-body {
+      font-size: 0.94rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: #f4f0ff;
+    }
+
+    .journal-bottom {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .heart-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .heart-btn.liked {
+      background: rgba(236, 72, 153, 0.2);
+      border-color: rgba(236, 72, 153, 0.45);
+      color: #f9a8d4;
+    }
+
+    .card-block { padding: 18px; margin-bottom: 16px; }
+    .miss-card { text-align: center; }
+
+    .miss-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .miss-counter {
+      background: rgba(236, 72, 153, 0.15);
+      border: 1px solid rgba(236, 72, 153, 0.35);
+      color: #f9a8d4;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .btn-miss {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.28), rgba(168, 85, 247, 0.28));
+      border: 1px solid var(--border-bright);
+      color: #ffd1e8;
+      font-size: 1rem;
+      padding: 15px;
+      box-shadow: 0 8px 28px rgba(236, 72, 153, 0.2);
+    }
+
+    .miss-status { margin-top: 12px; font-size: 0.86rem; color: #f9a8d4; }
+    .bucket-form { display: flex; gap: 8px; margin-bottom: 14px; }
+    .bucket-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .bucket-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: rgba(10, 8, 20, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .bucket-item.done span.bucket-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .bucket-by { font-size: 0.72rem; color: #c4b5fd; white-space: nowrap; }
+
+    .aesthetic-ribbon {
+      margin-top: 26px;
+      text-align: center;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: rgba(216, 180, 254, 0.72);
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .aesthetic-ribbon::before,
+    .aesthetic-ribbon::after {
+      content: "";
+      height: 1px;
+      width: 44px;
+      background: linear-gradient(90deg, transparent, rgba(216, 180, 254, 0.4), transparent);
+    }
+
+    .floating-heart {
+      position: fixed;
+      bottom: 25%;
+      font-size: 1.6rem;
+      pointer-events: none;
+      animation: floatHeart 1.8s ease-out forwards;
+      z-index: 99;
+    }
+
+    @keyframes floatHeart {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      100% { opacity: 0; transform: translateY(-180px) scale(1.35); }
+    }
+
+    .click-sparkle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 0.95rem;
+      transform: translate(-50%, -50%);
+      animation: sparklePop 0.9s ease-out forwards;
+      z-index: 99;
+    }
+
+    @keyframes sparklePop {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+      100% { opacity: 0; transform: translate(-50%, -140%) scale(1.25); }
+    }
+
+    @media (max-width: 520px) {
+      body { padding: 14px 20px 44px; }
+      .stars { background-size: 260px 220px; opacity: 0.72; }
+      .crescent-moon { top: 12px; right: 12px; width: 28px; height: 28px; box-shadow: -6px 5px 0 0 rgba(245, 232, 255, 0.78); opacity: 0.55; }
+      .shooting-star { width: 72px; }
+      .container { max-width: 390px; }
+      .glass { border-radius: 18px; }
+      .lock-screen { margin-top: 9vh; padding: 28px 20px; }
+      .serif-title { font-size: 1.95rem; }
+      .header { margin-bottom: 10px; gap: 8px; }
+      .header-left h1 { font-size: 1.52rem; }
+      .days-pill { font-size: 0.72rem; }
+      .music-toggle-btn, .btn-ghost { padding: 6px 11px; font-size: 0.74rem; }
+      .music-player-card, .live-status-card, .room-banner, .composer, .card-block { padding: 12px 14px; margin-bottom: 10px; }
+      .vinyl-disc { width: 32px; height: 32px; }
+      .music-now-title { font-size: 0.84rem; }
+      .music-now-sub { font-size: 0.7rem; }
+      .status-grid { grid-template-columns: 1fr; gap: 8px; margin-bottom: 10px; }
+      .status-box { padding: 9px 11px; border-radius: 13px; }
+      .status-current { font-size: 0.84rem; }
+      .preset-chip, .mood-chip { padding: 4px 9px; font-size: 0.7rem; }
+      input, textarea { padding: 10px 12px; font-size: 0.84rem; border-radius: 12px; }
+      button { padding: 9px 13px; font-size: 0.82rem; border-radius: 12px; }
+      .room-title { font-size: 0.9rem; }
+      .room-sub { font-size: 0.74rem; }
+      .section-tabs { padding: 4px; margin-bottom: 12px; border-radius: 15px; }
+      .tab-btn { padding: 8px 6px; font-size: 0.76rem; border-radius: 11px; }
+      .journal-card { padding: 12px 14px; border-radius: 15px; }
+      .journal-body { font-size: 0.86rem; }
+      .aesthetic-ribbon { margin-top: 18px; font-size: 0.92rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora-bg"></div>
+  <div class="crescent-moon"></div>
+  <div class="stars"></div>
+  <div class="shooting-stars">
+    <span class="shooting-star"></span>
+    <span class="shooting-star"></span>
+  </div>
+
+  <div class="container">
+    <section id="lock-screen" class="glass lock-screen">
+      <div class="lock-badge">HAIII</div>
+      <h1 class="serif-title">THIS IS SECRET....</h1>
+      <p class="lock-sub">Enter your private passcode to open the space.</p>
+      <form id="lock-form" class="lock-form">
+        <div class="password-wrap">
+          <input
+            type="password"
+            id="password-input"
+            placeholder="Enter your passcode..."
+            autocomplete="current-password"
+            required
+          />
+          <button
+            type="button"
+            id="toggle-pass-btn"
+            class="toggle-pass-btn"
+            aria-label="Show or hide passcode"
+          >👁</button>
+        </div>
+        <button type="submit" id="unlock-submit-btn" class="btn-primary">Unlock</button>
+      </form>
+      <div id="error-msg" class="error-msg"></div>
+    </section>
+
+    <main id="app-space">
+      <header class="header">
+        <div class="header-left">
+          <h1 id="main-heading">Our Little Corner</h1>
+          <div class="days-pill">
+            <span class="pulse-dot"></span>
+            <span id="days-counter">05 September 2026</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="music-onoff-btn" class="music-toggle-btn" type="button">🎵 Music: OFF</button>
+          <button id="lock-btn" class="btn-ghost" type="button">Lock</button>
+        </div>
+      </header>
+
+      <section class="glass music-player-card">
+        <div class="music-left-wrap">
+          <div id="vinyl-disc" class="vinyl-disc" aria-hidden="true"></div>
+          <div>
+            <div class="music-title-row">
+              <div id="music-now-title" class="music-now-title">remembering — about you</div>
+              <div id="eq-bars" class="eq-bars" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+            <div id="music-now-sub" class="music-now-sub">Music is OFF · Tap ON to play</div>
+          </div>
+        </div>
+        <button id="music-card-toggle" class="music-toggle-btn" type="button">OFF</button>
+      </section>
+
+      <section class="glass live-status-card">
+        <div class="live-status-head">
+          <span>Live Status</span>
+        </div>
+
+        <div class="status-grid">
+          <div class="status-box him-box">
+            <div class="status-box-top">
+              <span class="status-who">strawberry mochi</span>
+              <span id="him-presence-pill" class="presence-pill">
+                <span class="offline-dot"></span>Offline
+              </span>
+            </div>
+            <div id="him-status-text" class="status-current">✨ Vibing quietly</div>
+            <div id="him-status-time" class="status-updated">No update yet</div>
+          </div>
+
+          <div class="status-box her-box">
+            <div class="status-box-top">
+              <span class="status-who">Bwaldorf</span>
+              <span id="her-presence-pill" class="presence-pill">
+                <span class="offline-dot"></span>Offline
+              </span>
+            </div>
+            <div id="her-status-text" class="status-current">🩷 Doing her thing</div>
+            <div id="her-status-time" class="status-updated">No update yet</div>
+          </div>
+        </div>
+
+        <div class="status-presets" id="status-presets">
+          <button type="button" class="preset-chip" data-status="🥺 Missing you">🥺 Missing you</button>
+          <button type="button" class="preset-chip" data-status="😴 Sleepy">😴 Sleepy</button>
+          <button type="button" class="preset-chip" data-status="🎮 Push rank">🎮 Push rank</button>
+          <button type="button" class="preset-chip" data-status="📚 Busy / Focusing">📚 Busy / Focusing</button>
+          <button type="button" class="preset-chip" data-status="🎧 Listening to music">🎧 Listening to music</button>
+        </div>
+
+        <form id="status-custom-form" class="status-custom-row">
+          <input
+            type="text"
+            id="status-custom-input"
+            maxlength="60"
+            placeholder="Set your live status..."
+            autocomplete="off"
+          />
+          <button type="submit" class="btn-primary">Update</button>
+        </form>
+      </section>
+
+      <section id="room-banner" class="glass room-banner him-room">
+        <div id="room-tag" class="room-tag">strawberry mochi's Page</div>
+        <div id="room-title" class="room-title">Welcome back, strawberry mochi</div>
+        <div id="room-sub" class="room-sub">Pick a section below — Tell Ur Days or Little Things.</div>
+      </section>
+
+      <nav class="glass section-tabs">
+        <button type="button" class="tab-btn active" data-tab="days-panel">📖 Tell Ur Days</button>
+        <button type="button" class="tab-btn" data-tab="vibes-panel">✨ Little Things</button>
+      </nav>
+
+      <section id="days-panel" class="tab-panel active">
+        <div class="glass composer">
+          <span class="section-label">How was your day?</span>
+          <form id="journal-form">
+            <div class="mood-pills" id="mood-pills">
+              <button type="button" class="mood-chip" data-mood="✨ Happy">✨ Happy</button>
+              <button type="button" class="mood-chip" data-mood="🥺 Missing you">🥺 Missing you</button>
+              <button type="button" class="mood-chip" data-mood="😴 Tired">😴 Tired</button>
+              <button type="button" class="mood-chip" data-mood="🎧 Vibing">🎧 Vibing</button>
+              <button type="button" class="mood-chip" data-mood="💭 Overthinking">💭 Overthinking</button>
+            </div>
+
+            <textarea
+              id="journal-input"
+              placeholder="Tell me everything about your day, random stories, or late-night thoughts..."
+              required
+            ></textarea>
+            <div class="composer-footer">
+              <span class="posting-as">Story by <strong id="journal-as-label">strawberry mochi</strong></span>
+              <button type="submit" class="btn-primary">Post Story</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="journal-feed" class="journal-feed"></div>
+      </section>
+
+      <section id="vibes-panel" class="tab-panel">
+        <div class="glass card-block miss-card">
+          <div class="miss-top">
+            <span>Thinking of you button</span>
+            <span id="miss-count" class="miss-counter">0 times</span>
+          </div>
+          <button id="miss-btn" class="btn-miss" type="button">I Miss You</button>
+          <div id="miss-status" class="miss-status">Tap whenever you miss meee....</div>
+        </div>
+
+        <div class="glass card-block">
+          <span class="section-label">Our Bucket List / Plans Together</span>
+          <form id="bucket-form" class="bucket-form">
+            <input type="text" id="bucket-input" placeholder="Add a date idea, food spot, or plan..." required />
+            <button type="submit" class="btn-primary btn-send">Add</button>
+          </form>
+          <div id="bucket-list" class="bucket-list"></div>
+        </div>
+      </section>
+
+      <footer class="aesthetic-ribbon">under the same night sky · 05.09.26</footer>
+    </main>
+  </div>
+
+  <script>
+    const PLAYLIST = [
+      { id: "song1", title: "remembering", artist: "about you", src: "music/song1.mp3" },
+      { id: "song2", title: "remembering", artist: "about you", src: "music/song2.mp3" },
+      { id: "song3", title: "remembering", artist: "about you", src: "music/song3.mp3" }
+    ];
+
+    const ROOM_CONFIG = {
+      Him: {
+        heading: "strawberry mochi's Space",
+        tag: "strawberry mochi's Page",
+        title: "Welcome back, strawberry mochi",
+        sub: "Pick a section below — Tell Ur Days or Little Things with Bwaldorf.",
+        journalPlaceholder: "Tell Bwaldorf how your day went..."
+      },
+      Her: {
+        heading: "Bwaldorf's Space",
+        tag: "Bwaldorf's Page",
+        title: "Welcome back, Bwaldorf 🩷",
+        sub: "Pick a section below — Tell Ur Days or Little Things with strawberry mochi.",
+        journalPlaceholder: "Tell ur strawberry mochi how your day went..."
+      }
+    };
+
+    const DISPLAY_NAMES = {
+      Him: "strawberry mochi",
+      Her: "Bwaldorf"
+    };
+
+    const STORAGE_KEY = "our_private_space_v1";
+    const SPECIAL_DATE = new Date("2026-09-05T00:00:00");
+
+    function getDisplayName(role) {
+      return DISPLAY_NAMES[role] || role || "strawberry mochi";
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        return {
+          liveStatus: {
+            Him: {
+              text: saved.liveStatus?.Him?.text || "✨ Vibing quietly",
+              updatedAt: saved.liveStatus?.Him?.updatedAt || null,
+              online: Boolean(saved.liveStatus?.Him?.online),
+              lastSeen: saved.liveStatus?.Him?.lastSeen || null
+            },
+            Her: {
+              text: saved.liveStatus?.Her?.text || "🩷 Doing her thing",
+              updatedAt: saved.liveStatus?.Her?.updatedAt || null,
+              online: Boolean(saved.liveStatus?.Her?.online),
+              lastSeen: saved.liveStatus?.Her?.lastSeen || null
+            }
+          },
+          notes: Array.isArray(saved.notes) ? saved.notes : [],
+          missPing: {
+            total: Number(saved.missPing?.total) || 0,
+            by: saved.missPing?.by || null,
+            timestamp: saved.missPing?.timestamp || null
+          },
+          bucketList: Array.isArray(saved.bucketList) ? saved.bucketList : []
+        };
+      } catch {
+        return {
+          liveStatus: {
+            Him: { text: "✨ Vibing quietly", updatedAt: null, online: false, lastSeen: null },
+            Her: { text: "🩷 Doing her thing", updatedAt: null, online: false, lastSeen: null }
+          },
+          notes: [],
+          missPing: { total: 0, by: null, timestamp: null },
+          bucketList: []
+        };
+      }
+    }
+
+    let state = loadState();
+    let currentWho = null;
+    let selectedMood = "";
+    let heartbeatTimer = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    const lockScreen = document.getElementById("lock-screen");
+    const appSpace = document.getElementById("app-space");
+    const lockForm = document.getElementById("lock-form");
+    const passwordInput = document.getElementById("password-input");
+    const togglePassBtn = document.getElementById("toggle-pass-btn");
+    const unlockSubmitBtn = document.getElementById("unlock-submit-btn");
+    const errorMsg = document.getElementById("error-msg");
+    const lockBtn = document.getElementById("lock-btn");
+    const daysCounter = document.getElementById("days-counter");
+
+    togglePassBtn.addEventListener("click", () => {
+      const isHidden = passwordInput.type === "password";
+      passwordInput.type = isHidden ? "text" : "password";
+      togglePassBtn.textContent = isHidden ? "🙈" : "👁";
+    });
+
+    const musicOnoffBtn = document.getElementById("music-onoff-btn");
+    const musicCardToggle = document.getElementById("music-card-toggle");
+    const musicNowTitle = document.getElementById("music-now-title");
+    const musicNowSub = document.getElementById("music-now-sub");
+    const vinylDisc = document.getElementById("vinyl-disc");
+    const eqBars = document.getElementById("eq-bars");
+
+    const himPresencePill = document.getElementById("him-presence-pill");
+    const herPresencePill = document.getElementById("her-presence-pill");
+    const himStatusText = document.getElementById("him-status-text");
+    const himStatusTime = document.getElementById("him-status-time");
+    const herStatusText = document.getElementById("her-status-text");
+    const herStatusTime = document.getElementById("her-status-time");
+    const presetChips = document.querySelectorAll(".preset-chip");
+    const statusCustomForm = document.getElementById("status-custom-form");
+    const statusCustomInput = document.getElementById("status-custom-input");
+
+    const mainHeading = document.getElementById("main-heading");
+    const roomBanner = document.getElementById("room-banner");
+    const roomTag = document.getElementById("room-tag");
+    const roomTitle = document.getElementById("room-title");
+    const roomSub = document.getElementById("room-sub");
+
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+
+    const journalAsLabel = document.getElementById("journal-as-label");
+    const moodPills = document.querySelectorAll(".mood-chip");
+    const journalForm = document.getElementById("journal-form");
+    const journalInput = document.getElementById("journal-input");
+    const journalFeed = document.getElementById("journal-feed");
+
+    const missBtn = document.getElementById("miss-btn");
+    const missStatus = document.getElementById("miss-status");
+    const missCount = document.getElementById("miss-count");
+    const bucketForm = document.getElementById("bucket-form");
+    const bucketInput = document.getElementById("bucket-input");
+    const bucketList = document.getElementById("bucket-list");
+
+    const bgAudio = new Audio();
+    let currentTrackIndex = 0;
+    let isMusicOn = false;
+
+    function syncMusicUI() {
+      const active = PLAYLIST[currentTrackIndex] || { title: "No Track", artist: "" };
+      musicNowTitle.textContent = `${active.title} — ${active.artist}`;
+      musicNowSub.textContent = isMusicOn
+        ? `Music is ON · Auto-playing (${currentTrackIndex + 1}/${PLAYLIST.length})`
+        : "Music is OFF · Tap ON to play";
+
+      musicOnoffBtn.textContent = isMusicOn ? "🎵 Music: ON" : "🎵 Music: OFF";
+      musicCardToggle.textContent = isMusicOn ? "ON" : "OFF";
+      musicOnoffBtn.classList.toggle("is-on", isMusicOn);
+      musicCardToggle.classList.toggle("is-on", isMusicOn);
+      vinylDisc.classList.toggle("is-spinning", isMusicOn);
+      eqBars.classList.toggle("is-playing", isMusicOn);
+    }
+
+    function playCurrentTrack() {
+      if (!PLAYLIST.length) return;
+      const track = PLAYLIST[currentTrackIndex];
+      bgAudio.src = track.src;
+      bgAudio.play().then(() => {
+        syncMusicUI();
+      }).catch(() => {
+        syncMusicUI();
+        musicNowSub.textContent = "Tap ON lagi atau cek file di folder music/";
+      });
+    }
+
+    bgAudio.addEventListener("ended", () => {
+      if (!isMusicOn || !PLAYLIST.length) return;
+      currentTrackIndex = (currentTrackIndex + 1) % PLAYLIST.length;
+      playCurrentTrack();
+    });
+
+    function setMusicState(turnOn) {
+      if (!PLAYLIST.length) return;
+      isMusicOn = turnOn;
+      if (isMusicOn) {
+        playCurrentTrack();
+      } else {
+        bgAudio.pause();
+        syncMusicUI();
+      }
+    }
+
+    function toggleMusicOnOff() { setMusicState(!isMusicOn); }
+
+    musicOnoffBtn.addEventListener("click", toggleMusicOnOff);
+    musicCardToggle.addEventListener("click", toggleMusicOnOff);
+    syncMusicUI();
+
+    function renderPresencePill(pillEl, isOnline) {
+      if (isOnline) {
+        pillEl.classList.add("is-online");
+        pillEl.innerHTML = `<span class="pulse-dot"></span>Online`;
+      } else {
+        pillEl.classList.remove("is-online");
+        pillEl.innerHTML = `<span class="offline-dot"></span>Offline`;
+      }
+    }
+
+    function formatStatusMeta(roleData, isOnline) {
+      if (isOnline) return "Active right now";
+      const ts = roleData?.lastSeen || roleData?.updatedAt;
+      if (!ts) return "No update yet";
+      return `Last seen ${new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+    }
+
+    function setPresenceState(role, isOnline) {
+      if (!role || !state.liveStatus[role]) return;
+      const now = Date.now();
+      state.liveStatus[role].online = Boolean(isOnline);
+      state.liveStatus[role].lastSeen = now;
+      saveState();
+      renderAll();
+    }
+
+    function startPresenceForRole(role) {
+      if (!role) return;
+      setPresenceState(role, true);
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
+      heartbeatTimer = setInterval(() => {
+        if (currentWho && document.visibilityState !== "hidden") {
+          setPresenceState(currentWho, true);
+        } else {
+          renderAll();
+        }
+      }, 20000);
+    }
+
+    function stopPresenceForRole(role) {
+      if (heartbeatTimer) {
+        clearInterval(heartbeatTimer);
+        heartbeatTimer = null;
+      }
+      if (!role) return;
+      setPresenceState(role, false);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!currentWho) return;
+      setPresenceState(currentWho, document.visibilityState !== "hidden");
+    });
+
+    window.addEventListener("beforeunload", () => {
+      if (currentWho) setPresenceState(currentWho, false);
+    });
+
+    function renderAll() {
+      const now = Date.now();
+      const himData = state.liveStatus.Him;
+      const herData = state.liveStatus.Her;
+
+      const isHimOnline = Boolean(himData.online) && (!himData.lastSeen || (now - himData.lastSeen) < 65000);
+      const isHerOnline = Boolean(herData.online) && (!herData.lastSeen || (now - herData.lastSeen) < 65000);
+
+      renderPresencePill(himPresencePill, isHimOnline);
+      renderPresencePill(herPresencePill, isHerOnline);
+
+      himStatusText.textContent = himData.text;
+      himStatusTime.textContent = formatStatusMeta(himData, isHimOnline);
+      herStatusText.textContent = herData.text;
+      herStatusTime.textContent = formatStatusMeta(herData, isHerOnline);
+
+      journalFeed.innerHTML = "";
+      if (!state.notes.length) {
+        journalFeed.innerHTML = `<div class="glass" style="padding: 24px; text-align: center; color: var(--text-muted); font-size: 0.9rem;">No daily stories yet. Share how today went above.</div>`;
+      } else {
+        [...state.notes]
+          .sort((a, b) => b.timestamp - a.timestamp)
+          .forEach((item) => {
+            const card = document.createElement("article");
+            card.className = `journal-card from-${item.author || "Him"}`;
+
+            const top = document.createElement("div");
+            top.className = "journal-top";
+
+            const leftInfo = document.createElement("div");
+            const authorBadge = document.createElement("span");
+            authorBadge.className = "author-tag";
+            authorBadge.textContent = getDisplayName(item.author);
+            leftInfo.appendChild(authorBadge);
+
+            if (item.mood) {
+              const moodSpan = document.createElement("span");
+              moodSpan.className = "mood-badge";
+              moodSpan.textContent = item.mood;
+              leftInfo.appendChild(moodSpan);
+            }
+
+            const timeSpan = document.createElement("span");
+            timeSpan.className = "journal-time";
+            timeSpan.textContent = new Date(item.timestamp).toLocaleString([], {
+              month: "short",
+              day: "numeric",
+              hour: "2-digit",
+              minute: "2-digit"
+            });
+
+            top.appendChild(leftInfo);
+            top.appendChild(timeSpan);
+
+            const body = document.createElement("div");
+            body.className = "journal-body";
+            body.textContent = item.text;
+
+            card.appendChild(top);
+            card.appendChild(body);
+
+            const bottom = document.createElement("div");
+            bottom.className = "journal-bottom";
+
+            const likes = item.likes || 0;
+            const heartBtn = document.createElement("button");
+            heartBtn.type = "button";
+            heartBtn.className = `heart-btn ${likes > 0 ? "liked" : ""}`;
+            heartBtn.textContent = `♥ ${likes}`;
+            heartBtn.addEventListener("click", () => {
+              item.likes = (item.likes || 0) + 1;
+              saveState();
+              renderAll();
+            });
+
+            bottom.appendChild(heartBtn);
+            card.appendChild(bottom);
+            journalFeed.appendChild(card);
+          });
+      }
+
+      const total = state.missPing.total || 0;
+      missCount.textContent = `${total} time${total === 1 ? "" : "s"}`;
+      if (state.missPing.by && state.missPing.timestamp) {
+        const timeStr = new Date(state.missPing.timestamp).toLocaleString([], {
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+        missStatus.textContent = `${getDisplayName(state.missPing.by)} tapped "I Miss You" · ${timeStr}`;
+      }
+
+      bucketList.innerHTML = "";
+      if (!state.bucketList.length) {
+        bucketList.innerHTML = `<div style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 10px;">No plans added yet. Add the first one!</div>`;
+      } else {
+        state.bucketList.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = `bucket-item ${item.done ? "done" : ""}`;
+
+          const textSpan = document.createElement("span");
+          textSpan.className = "bucket-text";
+          textSpan.textContent = `${item.done ? "✅" : "🤍"} ${item.text}`;
+
+          const bySpan = document.createElement("span");
+          bySpan.className = "bucket-by";
+          bySpan.textContent = getDisplayName(item.by);
+
+          row.appendChild(textSpan);
+          row.appendChild(bySpan);
+
+          row.addEventListener("click", () => {
+            item.done = !item.done;
+            saveState();
+            renderAll();
+          });
+
+          bucketList.appendChild(row);
+        });
+      }
+    }
+
+    function publishLiveStatus(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      const role = currentWho || "Him";
+      const now = Date.now();
+      state.liveStatus[role] = {
+        ...state.liveStatus[role],
+        text: clean,
+        online: true,
+        lastSeen: now,
+        updatedAt: now
+      };
+      saveState();
+      renderAll();
+    }
+
+    presetChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        presetChips.forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        publishLiveStatus(chip.dataset.status);
+      });
+    });
+
+    statusCustomForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = statusCustomInput.value.trim();
+      if (!val) return;
+      presetChips.forEach((c) => c.classList.remove("active"));
+      publishLiveStatus(val);
+      statusCustomInput.value = "";
+    });
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.dataset.tab;
+        tabButtons.forEach((b) => b.classList.remove("active"));
+        tabPanels.forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(targetId).classList.add("active");
+      });
+    });
+
+    function updateDaysCounter() {
+      const now = new Date();
+      const diffMs = now - SPECIAL_DATE;
+      const diffDays = Math.floor(Math.abs(diffMs) / (1000 * 60 * 60 * 24));
+      daysCounter.textContent = diffMs >= 0
+        ? `${diffDays} days since 05 Sep 2026`
+        : `${diffDays} days until 05 Sep 2026`;
+    }
+    updateDaysCounter();
+
+    function applyRolePage(role) {
+      currentWho = role;
+      const cfg = ROOM_CONFIG[role] || ROOM_CONFIG.Him;
+      const displayName = getDisplayName(role);
+
+      document.body.classList.remove("role-Him", "role-Her");
+      document.body.classList.add(`role-${role}`);
+
+      mainHeading.textContent = cfg.heading;
+      roomTag.textContent = cfg.tag;
+      roomTitle.textContent = cfg.title;
+      roomSub.textContent = cfg.sub;
+
+      journalAsLabel.textContent = displayName;
+      journalInput.placeholder = cfg.journalPlaceholder;
+      statusCustomInput.placeholder = `Set ${displayName}'s live status...`;
+
+      roomBanner.classList.remove("him-room", "her-room");
+      roomBanner.classList.add(role === "Her" ? "her-room" : "him-room");
+    }
+
+    moodPills.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        if (selectedMood === chip.dataset.mood) {
+          selectedMood = "";
+          chip.classList.remove("selected");
+        } else {
+          selectedMood = chip.dataset.mood;
+          moodPills.forEach((c) => c.classList.remove("selected"));
+          chip.classList.add("selected");
+        }
+      });
+    });
+
+    function spawnHearts() {
+      const icons = ["💜", "🩷", "✨", "🤍"];
+      for (let i = 0; i < 7; i++) {
+        const el = document.createElement("div");
+        el.className = "floating-heart";
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.style.left = `${20 + Math.random() * 60}%`;
+        el.style.animationDelay = `${i * 0.08}s`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2000);
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("input, textarea")) return;
+      const sparkles = ["✨", "🩷", "💜", "·"];
+      const el = document.createElement("span");
+      el.className = "click-sparkle";
+      el.textContent = sparkles[Math.floor(Math.random() * sparkles.length)];
+      el.style.left = `${e.clientX}px`;
+      el.style.top = `${e.clientY}px`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 950);
+    });
+
+    function showUnlocked(role) {
+      applyRolePage(role);
+      lockScreen.style.display = "none";
+      appSpace.style.display = "block";
+      startPresenceForRole(role);
+      renderAll();
+      setMusicState(true);
+    }
+
+    function showLocked() {
+      const prevRole = currentWho;
+      stopPresenceForRole(prevRole);
+      currentWho = null;
+      setMusicState(false);
+      document.body.classList.remove("role-Him", "role-Her");
+      appSpace.style.display = "none";
+      lockScreen.style.display = "block";
+      passwordInput.value = "";
+      passwordInput.type = "password";
+      togglePassBtn.textContent = "👁";
+      errorMsg.textContent = "";
+    }
+
+    lockForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const entered = passwordInput.value;
+      errorMsg.textContent = "";
+      unlockSubmitBtn.disabled = true;
+      unlockSubmitBtn.textContent = "Checking...";
+
+      try {
+        const response = await fetch("/.netlify/functions/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ passcode: entered }),
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success && data.role) {
+          showUnlocked(data.role);
+        } else {
+          errorMsg.textContent = data.message || "Wrong passcode. Access denied.";
+        }
+      } catch (err) {
+        errorMsg.textContent = "Failed to connect to server. Deploy to Netlify or run Netlify Dev.";
+      } finally {
+        unlockSubmitBtn.disabled = false;
+        unlockSubmitBtn.textContent = "Unlock";
+      }
+    });
+
+    lockBtn.addEventListener("click", showLocked);
+
+    journalForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = journalInput.value.trim();
+      if (!text) return;
+
+      state.notes.push({
+        id: String(Date.now()),
+        author: currentWho || "Him",
+        mood: selectedMood,
+        text,
+        likes: 0,
+        timestamp: Date.now()
+      });
+
+      saveState();
+      renderAll();
+      journalInput.value = "";
+      selectedMood = "";
+      moodPills.forEach((c) => c.classList.remove("selected"));
+    });
+
+    missBtn.addEventListener("click", () => {
+      spawnHearts();
+      state.missPing = {
+        by: currentWho || "Him",
+        timestamp: Date.now(),
+        total: (Number(state.missPing.total) || 0) + 1
+      };
+      saveState();
+      renderAll();
+    });
+
+    bucketForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = bucketInput.value.trim();
+      if (!text) return;
+
+      state.bucketList.push({
+        id: String(Date.now()),
+        text,
+        by: currentWho || "Him",
+        done: false,
+        timestamp: Date.now()
+      });
+
+      saveState();
+      renderAll();
+      bucketInput.value = "";
+    });
+  </script>
+</body>
+</html>

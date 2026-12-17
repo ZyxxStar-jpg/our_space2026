@@ -1067,7 +1067,27 @@
     </main>
   </div>
 
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
   <script>
+    // =========================================================
+    // GANTI BAGIAN INI DENGAN firebaseConfig ASLI DARI FIREBASE
+    // =========================================================
+    const firebaseConfig = {
+      apiKey: "GANTI_DENGAN_API_KEY_KAMU",
+      authDomain: "GANTI_DENGAN_AUTH_DOMAIN_KAMU",
+      databaseURL: "GANTI_DENGAN_DATABASE_URL_KAMU",
+      projectId: "GANTI_DENGAN_PROJECT_ID_KAMU",
+      storageBucket: "GANTI_DENGAN_STORAGE_BUCKET_KAMU",
+      messagingSenderId: "GANTI_DENGAN_MESSAGING_SENDER_ID_KAMU",
+      appId: "GANTI_DENGAN_APP_ID_KAMU"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
     const PLAYLIST = [
       { id: "song1", title: "remembering", artist: "about you", src: "music/song1.mp3" },
       { id: "song2", title: "remembering", artist: "about you", src: "music/song2.mp3" },
@@ -1096,60 +1116,73 @@
       Her: "Bwaldorf"
     };
 
-    const STORAGE_KEY = "our_private_space_v1";
     const SPECIAL_DATE = new Date("2026-09-05T00:00:00");
 
     function getDisplayName(role) {
       return DISPLAY_NAMES[role] || role || "strawberry mochi";
     }
 
-    function loadState() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-        return {
-          liveStatus: {
-            Him: {
-              text: saved.liveStatus?.Him?.text || "✨ Vibing quietly",
-              updatedAt: saved.liveStatus?.Him?.updatedAt || null,
-              online: Boolean(saved.liveStatus?.Him?.online),
-              lastSeen: saved.liveStatus?.Him?.lastSeen || null
-            },
-            Her: {
-              text: saved.liveStatus?.Her?.text || "🩷 Doing her thing",
-              updatedAt: saved.liveStatus?.Her?.updatedAt || null,
-              online: Boolean(saved.liveStatus?.Her?.online),
-              lastSeen: saved.liveStatus?.Her?.lastSeen || null
-            }
-          },
-          notes: Array.isArray(saved.notes) ? saved.notes : [],
-          missPing: {
-            total: Number(saved.missPing?.total) || 0,
-            by: saved.missPing?.by || null,
-            timestamp: saved.missPing?.timestamp || null
-          },
-          bucketList: Array.isArray(saved.bucketList) ? saved.bucketList : []
-        };
-      } catch {
-        return {
-          liveStatus: {
-            Him: { text: "✨ Vibing quietly", updatedAt: null, online: false, lastSeen: null },
-            Her: { text: "🩷 Doing her thing", updatedAt: null, online: false, lastSeen: null }
-          },
-          notes: [],
-          missPing: { total: 0, by: null, timestamp: null },
-          bucketList: []
-        };
-      }
-    }
+    let state = {
+      liveStatus: {
+        Him: { text: "✨ Vibing quietly", updatedAt: null, online: false, lastSeen: null },
+        Her: { text: "🩷 Doing her thing", updatedAt: null, online: false, lastSeen: null }
+      },
+      notes: [],
+      missPing: { total: 0, by: null, timestamp: null },
+      bucketList: []
+    };
 
-    let state = loadState();
     let currentWho = null;
     let selectedMood = "";
     let heartbeatTimer = null;
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
+    // Realtime Database Listeners
+    db.ref("liveStatus").on("value", (snap) => {
+      const val = snap.val() || {};
+      state.liveStatus = {
+        Him: {
+          text: val.Him?.text || "✨ Vibing quietly",
+          updatedAt: val.Him?.updatedAt || null,
+          online: Boolean(val.Him?.online),
+          lastSeen: val.Him?.lastSeen || null
+        },
+        Her: {
+          text: val.Her?.text || "🩷 Doing her thing",
+          updatedAt: val.Her?.updatedAt || null,
+          online: Boolean(val.Her?.online),
+          lastSeen: val.Her?.lastSeen || null
+        }
+      };
+      renderAll();
+    });
+
+    db.ref("notes").on("value", (snap) => {
+      const val = snap.val() || {};
+      state.notes = Object.keys(val).map((key) => ({
+        ...val[key],
+        _key: key
+      }));
+      renderAll();
+    });
+
+    db.ref("missPing").on("value", (snap) => {
+      const val = snap.val() || {};
+      state.missPing = {
+        total: Number(val.total) || 0,
+        by: val.by || null,
+        timestamp: val.timestamp || null
+      };
+      renderAll();
+    });
+
+    db.ref("bucketList").on("value", (snap) => {
+      const val = snap.val() || {};
+      state.bucketList = Object.keys(val).map((key) => ({
+        ...val[key],
+        _key: key
+      }));
+      renderAll();
+    });
 
     const lockScreen = document.getElementById("lock-screen");
     const appSpace = document.getElementById("app-space");
@@ -1278,17 +1311,21 @@
     }
 
     function setPresenceState(role, isOnline) {
-      if (!role || !state.liveStatus[role]) return;
+      if (!role) return;
       const now = Date.now();
-      state.liveStatus[role].online = Boolean(isOnline);
-      state.liveStatus[role].lastSeen = now;
-      saveState();
-      renderAll();
+      db.ref(`liveStatus/${role}`).update({
+        online: Boolean(isOnline),
+        lastSeen: now
+      });
     }
 
     function startPresenceForRole(role) {
       if (!role) return;
       setPresenceState(role, true);
+      db.ref(`liveStatus/${role}`).onDisconnect().update({
+        online: false,
+        lastSeen: firebase.database.ServerValue.TIMESTAMP
+      });
       if (heartbeatTimer) clearInterval(heartbeatTimer);
       heartbeatTimer = setInterval(() => {
         if (currentWho && document.visibilityState !== "hidden") {
@@ -1338,7 +1375,7 @@
         journalFeed.innerHTML = `<div class="glass" style="padding: 24px; text-align: center; color: var(--text-muted); font-size: 0.9rem;">No daily stories yet. Share how today went above.</div>`;
       } else {
         [...state.notes]
-          .sort((a, b) => b.timestamp - a.timestamp)
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
           .forEach((item) => {
             const card = document.createElement("article");
             card.className = `journal-card from-${item.author || "Him"}`;
@@ -1361,7 +1398,7 @@
 
             const timeSpan = document.createElement("span");
             timeSpan.className = "journal-time";
-            timeSpan.textContent = new Date(item.timestamp).toLocaleString([], {
+            timeSpan.textContent = new Date(item.timestamp || Date.now()).toLocaleString([], {
               month: "short",
               day: "numeric",
               hour: "2-digit",
@@ -1387,9 +1424,9 @@
             heartBtn.className = `heart-btn ${likes > 0 ? "liked" : ""}`;
             heartBtn.textContent = `♥ ${likes}`;
             heartBtn.addEventListener("click", () => {
-              item.likes = (item.likes || 0) + 1;
-              saveState();
-              renderAll();
+              if (item._key) {
+                db.ref(`notes/${item._key}/likes`).set(likes + 1);
+              }
             });
 
             bottom.appendChild(heartBtn);
@@ -1430,9 +1467,9 @@
           row.appendChild(bySpan);
 
           row.addEventListener("click", () => {
-            item.done = !item.done;
-            saveState();
-            renderAll();
+            if (item._key) {
+              db.ref(`bucketList/${item._key}/done`).set(!item.done);
+            }
           });
 
           bucketList.appendChild(row);
@@ -1445,15 +1482,12 @@
       if (!clean) return;
       const role = currentWho || "Him";
       const now = Date.now();
-      state.liveStatus[role] = {
-        ...state.liveStatus[role],
+      db.ref(`liveStatus/${role}`).update({
         text: clean,
         online: true,
         lastSeen: now,
         updatedAt: now
-      };
-      saveState();
-      renderAll();
+      });
     }
 
     presetChips.forEach((chip) => {
@@ -1611,7 +1645,7 @@
       const text = journalInput.value.trim();
       if (!text) return;
 
-      state.notes.push({
+      db.ref("notes").push({
         id: String(Date.now()),
         author: currentWho || "Him",
         mood: selectedMood,
@@ -1620,8 +1654,6 @@
         timestamp: Date.now()
       });
 
-      saveState();
-      renderAll();
       journalInput.value = "";
       selectedMood = "";
       moodPills.forEach((c) => c.classList.remove("selected"));
@@ -1629,13 +1661,12 @@
 
     missBtn.addEventListener("click", () => {
       spawnHearts();
-      state.missPing = {
+      const newTotal = (Number(state.missPing.total) || 0) + 1;
+      db.ref("missPing").set({
         by: currentWho || "Him",
         timestamp: Date.now(),
-        total: (Number(state.missPing.total) || 0) + 1
-      };
-      saveState();
-      renderAll();
+        total: newTotal
+      });
     });
 
     bucketForm.addEventListener("submit", (e) => {
@@ -1643,7 +1674,7 @@
       const text = bucketInput.value.trim();
       if (!text) return;
 
-      state.bucketList.push({
+      db.ref("bucketList").push({
         id: String(Date.now()),
         text,
         by: currentWho || "Him",
@@ -1651,8 +1682,6 @@
         timestamp: Date.now()
       });
 
-      saveState();
-      renderAll();
       bucketInput.value = "";
     });
   </script>

@@ -339,6 +339,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .btn-ghost {
@@ -351,6 +352,224 @@
     }
 
     .btn-ghost:hover { color: var(--text-main); }
+
+    .notif-btn {
+      position: relative;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .notif-btn.has-unread {
+      border-color: var(--border-bright);
+      background: rgba(236, 72, 153, 0.16);
+      box-shadow: 0 0 14px rgba(236, 72, 153, 0.25);
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(236, 72, 153, 0.5);
+    }
+
+    .notif-badge.show {
+      display: inline-flex;
+    }
+
+    .notif-panel {
+      display: none;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      animation: fadeUp 0.22s ease;
+    }
+
+    .notif-panel.open {
+      display: block;
+    }
+
+    .notif-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .notif-panel-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #d8b4fe;
+      font-weight: 700;
+    }
+
+    .notif-panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .mini-btn:hover { color: var(--text-main); }
+
+    .mini-btn.active {
+      background: rgba(74, 222, 128, 0.14);
+      border-color: rgba(74, 222, 128, 0.4);
+      color: #86efac;
+    }
+
+    .notif-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .notif-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: rgba(10, 8, 20, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .notif-item:hover {
+      border-color: var(--border-bright);
+    }
+
+    .notif-item.unread {
+      background: rgba(168, 85, 247, 0.16);
+      border-color: rgba(236, 72, 153, 0.35);
+    }
+
+    .notif-icon {
+      font-size: 1.05rem;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .notif-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .notif-msg {
+      font-size: 0.84rem;
+      color: var(--text-main);
+      line-height: 1.38;
+      overflow-wrap: anywhere;
+    }
+
+    .notif-time {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .notif-unread-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--pink);
+      flex-shrink: 0;
+      margin-top: 6px;
+      box-shadow: 0 0 8px var(--pink);
+    }
+
+    .notif-empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      padding: 14px 8px;
+    }
+
+    .toast-stack {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 420px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 200;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 15px;
+      border-radius: 16px;
+      background: rgba(20, 15, 36, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-bright);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 18px rgba(236, 72, 153, 0.22);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      cursor: pointer;
+      animation: toastIn 0.26s ease;
+    }
+
+    .toast-item.is-subtle {
+      border-color: var(--border);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast-item.is-leaving {
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .toast-text {
+      flex: 1;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
     .music-toggle-btn {
       padding: 8px 14px;
@@ -697,10 +916,16 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 16px 18px;
+      transition: box-shadow 0.35s ease, border-color 0.35s ease;
     }
 
     .journal-card.from-Him { border-left: 3px solid var(--cyan); }
     .journal-card.from-Her { border-left: 3px solid var(--pink); }
+
+    .journal-card.card-flash {
+      border-color: var(--border-bright);
+      box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.35), 0 0 26px rgba(168, 85, 247, 0.35);
+    }
 
     .journal-top {
       display: flex;
@@ -721,23 +946,40 @@
     .from-Him .author-tag { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
     .from-Her .author-tag { background: rgba(236, 72, 153, 0.16); color: #f9a8d4; }
     .mood-badge { color: #d8b4fe; margin-left: 6px; font-weight: 500; }
-    .journal-time { color: var(--text-muted); font-size: 0.75rem; }
+    .journal-time { color: var(--text-muted); font-size: 0.75rem; text-align: right; }
+
+    .edited-tag {
+      color: #c4b5fd;
+      opacity: 0.78;
+      font-style: italic;
+      margin-left: 5px;
+      font-size: 0.7rem;
+    }
 
     .journal-body {
       font-size: 0.94rem;
       line-height: 1.6;
       white-space: pre-wrap;
+      overflow-wrap: anywhere;
       color: #f4f0ff;
     }
 
     .journal-bottom {
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-top: 10px;
     }
 
-    .heart-btn {
+    .journal-bottom-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .heart-btn,
+    .edit-btn {
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.1);
       color: var(--text-muted);
@@ -746,10 +988,51 @@
       font-size: 0.78rem;
     }
 
+    .edit-btn:hover {
+      border-color: var(--purple);
+      color: #e9d5ff;
+    }
+
     .heart-btn.liked {
       background: rgba(236, 72, 153, 0.2);
       border-color: rgba(236, 72, 153, 0.45);
       color: #f9a8d4;
+    }
+
+    .journal-edit-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .journal-edit-wrap textarea {
+      min-height: 82px;
+      font-size: 0.9rem;
+    }
+
+    .edit-mood-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .edit-mood-row .mood-chip {
+      padding: 4px 9px;
+      font-size: 0.72rem;
+    }
+
+    .edit-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .edit-actions button {
+      padding: 7px 14px;
+      font-size: 0.8rem;
+      border-radius: 11px;
     }
 
     .card-block { padding: 18px; margin-bottom: 16px; }
@@ -796,8 +1079,14 @@
       border-radius: 14px;
       background: rgba(10, 8, 20, 0.55);
       border: 1px solid rgba(255, 255, 255, 0.07);
-      cursor: pointer;
       font-size: 0.9rem;
+    }
+
+    .bucket-row-main {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+      overflow-wrap: anywhere;
     }
 
     .bucket-item.done span.bucket-text {
@@ -805,7 +1094,51 @@
       color: var(--text-muted);
     }
 
+    .bucket-row-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     .bucket-by { font-size: 0.72rem; color: #c4b5fd; white-space: nowrap; }
+
+    .icon-edit-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      padding: 3px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      line-height: 1.2;
+    }
+
+    .icon-edit-btn:hover {
+      border-color: var(--purple);
+      color: #e9d5ff;
+    }
+
+    .bucket-edit-form {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .bucket-edit-form input {
+      flex: 1;
+      min-width: 140px;
+      padding: 8px 11px;
+      font-size: 0.85rem;
+      border-radius: 10px;
+    }
+
+    .bucket-edit-form button {
+      padding: 7px 11px;
+      font-size: 0.76rem;
+      border-radius: 10px;
+    }
 
     .aesthetic-ribbon {
       margin-top: 26px;
@@ -869,7 +1202,9 @@
       .header { margin-bottom: 10px; gap: 8px; }
       .header-left h1 { font-size: 1.52rem; }
       .days-pill { font-size: 0.72rem; }
-      .music-toggle-btn, .btn-ghost { padding: 6px 11px; font-size: 0.74rem; }
+      .header-actions { gap: 6px; }
+      .music-toggle-btn, .btn-ghost, .notif-btn { padding: 6px 10px; font-size: 0.74rem; }
+      .notif-panel { padding: 12px 13px; margin-bottom: 10px; }
       .music-player-card, .live-status-card, .room-banner, .composer, .card-block { padding: 12px 14px; margin-bottom: 10px; }
       .vinyl-disc { width: 32px; height: 32px; }
       .music-now-title { font-size: 0.84rem; }
@@ -898,6 +1233,7 @@
     <span class="shooting-star"></span>
     <span class="shooting-star"></span>
   </div>
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
   <div class="container">
     <section id="lock-screen" class="glass lock-screen">
@@ -936,9 +1272,23 @@
         </div>
         <div class="header-actions">
           <button id="music-onoff-btn" class="music-toggle-btn" type="button">🎵 Music: OFF</button>
+          <button id="notif-toggle-btn" class="notif-btn" type="button" aria-label="Notifications">
+            🔔<span id="notif-badge" class="notif-badge">0</span>
+          </button>
           <button id="lock-btn" class="btn-ghost" type="button">Lock</button>
         </div>
       </header>
+
+      <section id="notif-panel" class="glass notif-panel" aria-label="Notifications panel">
+        <div class="notif-panel-head">
+          <span class="notif-panel-title">Notifications</span>
+          <div class="notif-panel-actions">
+            <button id="notif-browser-btn" class="mini-btn" type="button">Enable Browser Alerts</button>
+            <button id="notif-mark-all-btn" class="mini-btn" type="button">Mark all read</button>
+          </div>
+        </div>
+        <div id="notif-list" class="notif-list"></div>
+      </section>
 
       <section class="glass music-player-card">
         <div class="music-left-wrap">
@@ -1092,6 +1442,14 @@
       { id: "song3", title: "remembering", artist: "about you", src: "music/song3.mp3" }
     ];
 
+    const MOOD_OPTIONS = [
+      "✨ Happy",
+      "🥺 Missing you",
+      "😴 Tired",
+      "🎧 Vibing",
+      "💭 Overthinking"
+    ];
+
     const ROOM_CONFIG = {
       Him: {
         heading: "strawberry mochi's Space",
@@ -1115,9 +1473,14 @@
     };
 
     const SPECIAL_DATE = new Date("2026-09-05T00:00:00");
+    const BROWSER_ALERTS_KEY = "our_space_browser_alerts_v1";
 
     function getDisplayName(role) {
       return DISPLAY_NAMES[role] || role || "strawberry mochi";
+    }
+
+    function getPartnerRole(role) {
+      return role === "Her" ? "Him" : "Her";
     }
 
     let state = {
@@ -1127,61 +1490,25 @@
       },
       notes: [],
       missPing: { total: 0, by: null, timestamp: null },
-      bucketList: []
+      bucketList: [],
+      notifications: []
     };
 
     let currentWho = null;
     let selectedMood = "";
     let heartbeatTimer = null;
 
-    // Realtime Database Listeners
-    db.ref("liveStatus").on("value", (snap) => {
-      const val = snap.val() || {};
-      state.liveStatus = {
-        Him: {
-          text: val.Him?.text || "✨ Vibing quietly",
-          updatedAt: val.Him?.updatedAt || null,
-          online: Boolean(val.Him?.online),
-          lastSeen: val.Him?.lastSeen || null
-        },
-        Her: {
-          text: val.Her?.text || "🩷 Doing her thing",
-          updatedAt: val.Her?.updatedAt || null,
-          online: Boolean(val.Her?.online),
-          lastSeen: val.Her?.lastSeen || null
-        }
-      };
-      renderAll();
-    });
+    // Inline editing state
+    let editingNoteKey = null;
+    let editingBucketKey = null;
 
-    db.ref("notes").on("value", (snap) => {
-      const val = snap.val() || {};
-      state.notes = Object.keys(val).map((key) => ({
-        ...val[key],
-        _key: key
-      }));
-      renderAll();
-    });
+    // Notification tracking
+    let hasLoadedInitialNotifs = false;
+    const knownNotifKeys = new Set();
+    let audioCtx = null;
 
-    db.ref("missPing").on("value", (snap) => {
-      const val = snap.val() || {};
-      state.missPing = {
-        total: Number(val.total) || 0,
-        by: val.by || null,
-        timestamp: val.timestamp || null
-      };
-      renderAll();
-    });
-
-    db.ref("bucketList").on("value", (snap) => {
-      const val = snap.val() || {};
-      state.bucketList = Object.keys(val).map((key) => ({
-        ...val[key],
-        _key: key
-      }));
-      renderAll();
-    });
-
+    // DOM refs
+    const toastStack = document.getElementById("toast-stack");
     const lockScreen = document.getElementById("lock-screen");
     const appSpace = document.getElementById("app-space");
     const lockForm = document.getElementById("lock-form");
@@ -1192,11 +1519,12 @@
     const lockBtn = document.getElementById("lock-btn");
     const daysCounter = document.getElementById("days-counter");
 
-    togglePassBtn.addEventListener("click", () => {
-      const isHidden = passwordInput.type === "password";
-      passwordInput.type = isHidden ? "text" : "password";
-      togglePassBtn.textContent = isHidden ? "🙈" : "👁";
-    });
+    const notifToggleBtn = document.getElementById("notif-toggle-btn");
+    const notifBadge = document.getElementById("notif-badge");
+    const notifPanel = document.getElementById("notif-panel");
+    const notifBrowserBtn = document.getElementById("notif-browser-btn");
+    const notifMarkAllBtn = document.getElementById("notif-mark-all-btn");
+    const notifList = document.getElementById("notif-list");
 
     const musicOnoffBtn = document.getElementById("music-onoff-btn");
     const musicCardToggle = document.getElementById("music-card-toggle");
@@ -1236,6 +1564,306 @@
     const bucketForm = document.getElementById("bucket-form");
     const bucketInput = document.getElementById("bucket-input");
     const bucketList = document.getElementById("bucket-list");
+
+    // Notification helpers
+    function formatNotifMessage(n) {
+      const senderName = getDisplayName(n.from);
+      if (n.type === "miss") {
+        const countPart = n.total ? ` (#${n.total})` : "";
+        return `${senderName} tapped "I Miss You"${countPart}`;
+      }
+      const preview = n.preview ? ` · "${n.preview}${n.preview.length >= 48 ? "…" : ""}"` : "";
+      return `${senderName} liked your story${preview}`;
+    }
+
+    function formatShortTime(ts) {
+      if (!ts) return "";
+      return new Date(ts).toLocaleString([], {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function playNotifChime() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+
+        const now = audioCtx.currentTime;
+        const notes = [880, 1174.66];
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + i * 0.11);
+          gain.gain.setValueAtTime(0.0001, now + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.08, now + i * 0.11 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.11 + 0.28);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.11);
+          osc.stop(now + i * 0.11 + 0.3);
+        });
+      } catch {}
+    }
+
+    function showToast(icon, text, options = {}) {
+      const toast = document.createElement("div");
+      toast.className = `toast-item ${options.subtle ? "is-subtle" : ""}`;
+
+      const iconEl = document.createElement("span");
+      iconEl.textContent = icon;
+      const textEl = document.createElement("span");
+      textEl.className = "toast-text";
+      textEl.textContent = text;
+
+      toast.appendChild(iconEl);
+      toast.appendChild(textEl);
+
+      let removed = false;
+      const removeToast = () => {
+        if (removed) return;
+        removed = true;
+        toast.classList.add("is-leaving");
+        setTimeout(() => toast.remove(), 240);
+      };
+
+      toast.addEventListener("click", () => {
+        if (typeof options.onClick === "function") options.onClick();
+        removeToast();
+      });
+
+      toastStack.appendChild(toast);
+      setTimeout(removeToast, options.duration || 4500);
+    }
+
+    function getBrowserAlertsEnabled() {
+      try {
+        return localStorage.getItem(BROWSER_ALERTS_KEY) !== "off";
+      } catch {
+        return true;
+      }
+    }
+
+    function updateBrowserNotifBtn() {
+      if (typeof Notification === "undefined") {
+        notifBrowserBtn.textContent = "Browser alerts unsupported";
+        notifBrowserBtn.disabled = true;
+        return;
+      }
+      if (Notification.permission === "granted") {
+        const enabled = getBrowserAlertsEnabled();
+        notifBrowserBtn.textContent = enabled ? "Browser Alerts: ON" : "Browser Alerts: OFF";
+        notifBrowserBtn.classList.toggle("active", enabled);
+        notifBrowserBtn.disabled = false;
+      } else if (Notification.permission === "denied") {
+        notifBrowserBtn.textContent = "Alerts blocked in browser";
+        notifBrowserBtn.classList.remove("active");
+        notifBrowserBtn.disabled = true;
+      } else {
+        notifBrowserBtn.textContent = "Enable Browser Alerts";
+        notifBrowserBtn.classList.remove("active");
+        notifBrowserBtn.disabled = false;
+      }
+    }
+
+    notifBrowserBtn.addEventListener("click", async () => {
+      if (typeof Notification === "undefined") return;
+      if (Notification.permission === "granted") {
+        const next = !getBrowserAlertsEnabled();
+        try { localStorage.setItem(BROWSER_ALERTS_KEY, next ? "on" : "off"); } catch {}
+        updateBrowserNotifBtn();
+        showToast("🔔", next ? "Browser alerts enabled" : "Browser alerts muted", { subtle: true, duration: 2400 });
+        return;
+      }
+      try {
+        const res = await Notification.requestPermission();
+        updateBrowserNotifBtn();
+        if (res === "granted") {
+          try { localStorage.setItem(BROWSER_ALERTS_KEY, "on"); } catch {}
+          showToast("🔔", "Browser alerts are ON!", { subtle: true, duration: 2800 });
+        }
+      } catch {}
+    });
+
+    function maybeFireBrowserNotification(n) {
+      if (typeof Notification === "undefined") return;
+      if (Notification.permission !== "granted") return;
+      if (!getBrowserAlertsEnabled()) return;
+      try {
+        const sysNotif = new Notification(
+          n.type === "miss" ? "🩷 I Miss You!" : "♥ New Like",
+          {
+            body: formatNotifMessage(n),
+            tag: n.type === "miss" ? "our-space-miss" : `our-space-like-${n.noteKey || n._key}`
+          }
+        );
+        sysNotif.onclick = () => {
+          window.focus();
+          openNotificationTarget(n);
+          sysNotif.close();
+        };
+      } catch {}
+    }
+
+    function switchTab(targetId) {
+      tabButtons.forEach((b) => b.classList.toggle("active", b.dataset.tab === targetId));
+      tabPanels.forEach((p) => p.classList.toggle("active", p.id === targetId));
+    }
+
+    function openNotificationTarget(n) {
+      if (!n) return;
+      if (n._key && !n.read) {
+        db.ref(`notifications/${n._key}/read`).set(true);
+      }
+      notifPanel.classList.remove("open");
+
+      if (n.type === "miss") {
+        switchTab("vibes-panel");
+        return;
+      }
+
+      switchTab("days-panel");
+      if (n.noteKey) {
+        setTimeout(() => {
+          const card = journalFeed.querySelector(`[data-note-key="${CSS.escape(n.noteKey)}"]`);
+          if (card) {
+            card.scrollIntoView({ behavior: "smooth", block: "center" });
+            card.classList.add("card-flash");
+            setTimeout(() => card.classList.remove("card-flash"), 1900);
+          }
+        }, 80);
+      }
+    }
+
+    function pushNotification(payload) {
+      const now = Date.now();
+      if (!payload || !payload.to || payload.from === payload.to) return;
+
+      // Anti-spam debounce
+      const duplicateWindow = payload.type === "like" ? 15000 : 2000;
+      const isRecentDup = state.notifications.some((n) =>
+        n.type === payload.type &&
+        n.from === payload.from &&
+        n.to === payload.to &&
+        (payload.type !== "like" || n.noteKey === payload.noteKey) &&
+        (now - (Number(n.timestamp) || 0)) < duplicateWindow
+      );
+      if (isRecentDup) return;
+
+      db.ref("notifications").push({
+        ...payload,
+        timestamp: now,
+        read: false
+      });
+    }
+
+    notifToggleBtn.addEventListener("click", () => {
+      notifPanel.classList.toggle("open");
+      updateBrowserNotifBtn();
+    });
+
+    notifMarkAllBtn.addEventListener("click", () => {
+      if (!currentWho) return;
+      const updates = {};
+      state.notifications.forEach((n) => {
+        if (n.to === currentWho && !n.read && n._key) {
+          updates[`${n._key}/read`] = true;
+        }
+      });
+      if (Object.keys(updates).length) {
+        db.ref("notifications").update(updates);
+      }
+    });
+
+    // Firebase Realtime Database Listeners
+    db.ref("liveStatus").on("value", (snap) => {
+      const val = snap.val() || {};
+      state.liveStatus = {
+        Him: {
+          text: val.Him?.text || "✨ Vibing quietly",
+          updatedAt: val.Him?.updatedAt || null,
+          online: Boolean(val.Him?.online),
+          lastSeen: val.Him?.lastSeen || null
+        },
+        Her: {
+          text: val.Her?.text || "🩷 Doing her thing",
+          updatedAt: val.Her?.updatedAt || null,
+          online: Boolean(val.Her?.online),
+          lastSeen: val.Her?.lastSeen || null
+        }
+      };
+      renderPresenceAndStatus();
+    });
+
+    db.ref("notes").on("value", (snap) => {
+      const val = snap.val() || {};
+      state.notes = Object.keys(val).map((key) => ({
+        ...val[key],
+        _key: key
+      }));
+      renderJournalFeed(false);
+    });
+
+    db.ref("missPing").on("value", (snap) => {
+      const val = snap.val() || {};
+      state.missPing = {
+        total: Number(val.total) || 0,
+        by: val.by || null,
+        timestamp: val.timestamp || null
+      };
+      renderMissPing();
+    });
+
+    db.ref("bucketList").on("value", (snap) => {
+      const val = snap.val() || {};
+      state.bucketList = Object.keys(val).map((key) => ({
+        ...val[key],
+        _key: key
+      }));
+      renderBucketList(false);
+    });
+
+    db.ref("notifications").limitToLast(60).on("value", (snap) => {
+      const val = snap.val() || {};
+      const items = Object.keys(val).map((key) => ({
+        ...val[key],
+        _key: key
+      }));
+      state.notifications = items;
+
+      if (!hasLoadedInitialNotifs) {
+        items.forEach((n) => knownNotifKeys.add(n._key));
+        hasLoadedInitialNotifs = true;
+      } else {
+        items.forEach((n) => {
+          if (!knownNotifKeys.has(n._key)) {
+            knownNotifKeys.add(n._key);
+            if (currentWho && n.to === currentWho && !n.read) {
+              playNotifChime();
+              showToast(
+                n.type === "miss" ? "🩷" : "♥",
+                formatNotifMessage(n),
+                { onClick: () => openNotificationTarget(n), duration: 5500 }
+              );
+              maybeFireBrowserNotification(n);
+            }
+          }
+        });
+      }
+
+      renderNotifications();
+    });
+
+    togglePassBtn.addEventListener("click", () => {
+      const isHidden = passwordInput.type === "password";
+      passwordInput.type = isHidden ? "text" : "password";
+      togglePassBtn.textContent = isHidden ? "🙈" : "👁";
+    });
 
     const bgAudio = new Audio();
     let currentTrackIndex = 0;
@@ -1329,7 +1957,7 @@
         if (currentWho && document.visibilityState !== "hidden") {
           setPresenceState(currentWho, true);
         } else {
-          renderAll();
+          renderPresenceAndStatus();
         }
       }, 20000);
     }
@@ -1352,7 +1980,7 @@
       if (currentWho) setPresenceState(currentWho, false);
     });
 
-    function renderAll() {
+    function renderPresenceAndStatus() {
       const now = Date.now();
       const himData = state.liveStatus.Him;
       const herData = state.liveStatus.Her;
@@ -1367,112 +1995,381 @@
       himStatusTime.textContent = formatStatusMeta(himData, isHimOnline);
       herStatusText.textContent = herData.text;
       herStatusTime.textContent = formatStatusMeta(herData, isHerOnline);
+    }
+
+    function renderNotifications() {
+      const mine = currentWho
+        ? [...state.notifications]
+            .filter((n) => n.to === currentWho)
+            .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
+            .slice(0, 25)
+        : [];
+
+      const unreadCount = mine.filter((n) => !n.read).length;
+      notifBadge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+      notifBadge.classList.toggle("show", unreadCount > 0);
+      notifToggleBtn.classList.toggle("has-unread", unreadCount > 0);
+      notifMarkAllBtn.disabled = unreadCount === 0;
+
+      notifList.innerHTML = "";
+      if (!mine.length) {
+        const empty = document.createElement("div");
+        empty.className = "notif-empty";
+        empty.textContent = "No notifications yet. Likes & miss pings will show up here.";
+        notifList.appendChild(empty);
+        return;
+      }
+
+      mine.forEach((n) => {
+        const row = document.createElement("div");
+        row.className = `notif-item ${n.read ? "" : "unread"}`;
+
+        const icon = document.createElement("span");
+        icon.className = "notif-icon";
+        icon.textContent = n.type === "miss" ? "🩷" : "♥";
+
+        const content = document.createElement("div");
+        content.className = "notif-content";
+
+        const msg = document.createElement("div");
+        msg.className = "notif-msg";
+        msg.textContent = formatNotifMessage(n);
+
+        const time = document.createElement("div");
+        time.className = "notif-time";
+        time.textContent = formatShortTime(n.timestamp);
+
+        content.appendChild(msg);
+        content.appendChild(time);
+
+        row.appendChild(icon);
+        row.appendChild(content);
+
+        if (!n.read) {
+          const dot = document.createElement("span");
+          dot.className = "notif-unread-dot";
+          row.appendChild(dot);
+        }
+
+        row.addEventListener("click", () => openNotificationTarget(n));
+        notifList.appendChild(row);
+      });
+    }
+
+    function renderJournalFeed(force = false) {
+      // Avoid interrupting an active typo edit when background updates arrive
+      if (editingNoteKey && !force) return;
 
       journalFeed.innerHTML = "";
       if (!state.notes.length) {
         journalFeed.innerHTML = `<div class="glass" style="padding: 24px; text-align: center; color: var(--text-muted); font-size: 0.9rem;">No daily stories yet. Share how today went above.</div>`;
-      } else {
-        [...state.notes]
-          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
-          .forEach((item) => {
-            const card = document.createElement("article");
-            card.className = `journal-card from-${item.author || "Him"}`;
+        return;
+      }
 
-            const top = document.createElement("div");
-            top.className = "journal-top";
+      [...state.notes]
+        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
+        .forEach((item) => {
+          const card = document.createElement("article");
+          const authorRole = item.author || "Him";
+          card.className = `journal-card from-${authorRole}`;
+          if (item._key) card.dataset.noteKey = item._key;
 
-            const leftInfo = document.createElement("div");
-            const authorBadge = document.createElement("span");
-            authorBadge.className = "author-tag";
-            authorBadge.textContent = getDisplayName(item.author);
-            leftInfo.appendChild(authorBadge);
+          const top = document.createElement("div");
+          top.className = "journal-top";
 
-            if (item.mood) {
-              const moodSpan = document.createElement("span");
-              moodSpan.className = "mood-badge";
-              moodSpan.textContent = item.mood;
-              leftInfo.appendChild(moodSpan);
-            }
+          const leftInfo = document.createElement("div");
+          const authorBadge = document.createElement("span");
+          authorBadge.className = "author-tag";
+          authorBadge.textContent = getDisplayName(authorRole);
+          leftInfo.appendChild(authorBadge);
 
-            const timeSpan = document.createElement("span");
-            timeSpan.className = "journal-time";
-            timeSpan.textContent = new Date(item.timestamp || Date.now()).toLocaleString([], {
-              month: "short",
-              day: "numeric",
-              hour: "2-digit",
-              minute: "2-digit"
+          if (item.mood) {
+            const moodSpan = document.createElement("span");
+            moodSpan.className = "mood-badge";
+            moodSpan.textContent = item.mood;
+            leftInfo.appendChild(moodSpan);
+          }
+
+          const timeSpan = document.createElement("span");
+          timeSpan.className = "journal-time";
+          timeSpan.textContent = formatShortTime(item.timestamp || Date.now());
+          if (item.editedAt) {
+            const editedTag = document.createElement("span");
+            editedTag.className = "edited-tag";
+            editedTag.textContent = "(edited)";
+            timeSpan.appendChild(editedTag);
+          }
+
+          top.appendChild(leftInfo);
+          top.appendChild(timeSpan);
+          card.appendChild(top);
+
+          if (editingNoteKey && editingNoteKey === item._key) {
+            let draftMood = item.mood || "";
+            const wrap = document.createElement("div");
+            wrap.className = "journal-edit-wrap";
+
+            const moodRow = document.createElement("div");
+            moodRow.className = "edit-mood-row";
+            MOOD_OPTIONS.forEach((moodOpt) => {
+              const chip = document.createElement("button");
+              chip.type = "button";
+              chip.className = `mood-chip ${draftMood === moodOpt ? "selected" : ""}`;
+              chip.textContent = moodOpt;
+              chip.addEventListener("click", () => {
+                if (draftMood === moodOpt) {
+                  draftMood = "";
+                  chip.classList.remove("selected");
+                } else {
+                  draftMood = moodOpt;
+                  moodRow.querySelectorAll(".mood-chip").forEach((c) => c.classList.remove("selected"));
+                  chip.classList.add("selected");
+                }
+              });
+              moodRow.appendChild(chip);
             });
 
-            top.appendChild(leftInfo);
-            top.appendChild(timeSpan);
+            const editArea = document.createElement("textarea");
+            editArea.value = item.text || "";
 
+            const actions = document.createElement("div");
+            actions.className = "edit-actions";
+
+            const cancelBtn = document.createElement("button");
+            cancelBtn.type = "button";
+            cancelBtn.className = "btn-ghost";
+            cancelBtn.textContent = "Cancel";
+            cancelBtn.addEventListener("click", () => {
+              editingNoteKey = null;
+              renderJournalFeed(true);
+            });
+
+            const saveBtn = document.createElement("button");
+            saveBtn.type = "button";
+            saveBtn.className = "btn-primary";
+            saveBtn.textContent = "Save";
+
+            const commitEdit = () => {
+              const updatedText = editArea.value.trim();
+              if (!updatedText) return;
+              saveBtn.disabled = true;
+              cancelBtn.disabled = true;
+              editingNoteKey = null;
+              db.ref(`notes/${item._key}`).update({
+                text: updatedText,
+                mood: draftMood,
+                editedAt: Date.now()
+              }).then(() => {
+                showToast("✎", "Story updated!", { subtle: true, duration: 2200 });
+              }).catch(() => {
+                showToast("⚠️", "Failed to save edit. Check connection.", { subtle: true });
+              }).finally(() => {
+                renderJournalFeed(true);
+              });
+            };
+
+            saveBtn.addEventListener("click", commitEdit);
+            editArea.addEventListener("keydown", (e) => {
+              if (e.key === "Escape") {
+                editingNoteKey = null;
+                renderJournalFeed(true);
+              } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                e.preventDefault();
+                commitEdit();
+              }
+            });
+
+            actions.appendChild(cancelBtn);
+            actions.appendChild(saveBtn);
+            wrap.appendChild(moodRow);
+            wrap.appendChild(editArea);
+            wrap.appendChild(actions);
+            card.appendChild(wrap);
+
+            setTimeout(() => {
+              editArea.focus();
+              const end = editArea.value.length;
+              editArea.setSelectionRange(end, end);
+            }, 0);
+          } else {
             const body = document.createElement("div");
             body.className = "journal-body";
             body.textContent = item.text;
-
-            card.appendChild(top);
             card.appendChild(body);
 
             const bottom = document.createElement("div");
             bottom.className = "journal-bottom";
 
-            const likes = item.likes || 0;
+            const leftActions = document.createElement("div");
+            leftActions.className = "journal-bottom-left";
+            if (currentWho && authorRole === currentWho && item._key) {
+              const editBtn = document.createElement("button");
+              editBtn.type = "button";
+              editBtn.className = "edit-btn";
+              editBtn.textContent = "✎ Edit";
+              editBtn.addEventListener("click", () => {
+                editingNoteKey = item._key;
+                renderJournalFeed(true);
+              });
+              leftActions.appendChild(editBtn);
+            }
+
+            const likes = Number(item.likes) || 0;
             const heartBtn = document.createElement("button");
             heartBtn.type = "button";
             heartBtn.className = `heart-btn ${likes > 0 ? "liked" : ""}`;
             heartBtn.textContent = `♥ ${likes}`;
             heartBtn.addEventListener("click", () => {
-              if (item._key) {
-                db.ref(`notes/${item._key}/likes`).set(likes + 1);
+              if (!item._key) return;
+              const actor = currentWho || "Him";
+              db.ref(`notes/${item._key}/likes`).transaction((curr) => (Number(curr) || 0) + 1);
+              if (authorRole !== actor) {
+                pushNotification({
+                  type: "like",
+                  from: actor,
+                  to: authorRole,
+                  noteKey: item._key,
+                  preview: (item.text || "").slice(0, 48)
+                });
+                showToast("♥", `Heart sent to ${getDisplayName(authorRole)}`, { subtle: true, duration: 2200 });
               }
             });
 
+            bottom.appendChild(leftActions);
             bottom.appendChild(heartBtn);
             card.appendChild(bottom);
-            journalFeed.appendChild(card);
-          });
-      }
+          }
 
+          journalFeed.appendChild(card);
+        });
+    }
+
+    function renderMissPing() {
       const total = state.missPing.total || 0;
       missCount.textContent = `${total} time${total === 1 ? "" : "s"}`;
       if (state.missPing.by && state.missPing.timestamp) {
-        const timeStr = new Date(state.missPing.timestamp).toLocaleString([], {
-          month: "short",
-          day: "numeric",
-          hour: "2-digit",
-          minute: "2-digit"
-        });
-        missStatus.textContent = `${getDisplayName(state.missPing.by)} tapped "I Miss You" · ${timeStr}`;
+        missStatus.textContent = `${getDisplayName(state.missPing.by)} tapped "I Miss You" · ${formatShortTime(state.missPing.timestamp)}`;
       }
+    }
+
+    function renderBucketList(force = false) {
+      if (editingBucketKey && !force) return;
 
       bucketList.innerHTML = "";
       if (!state.bucketList.length) {
         bucketList.innerHTML = `<div style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 10px;">No plans added yet. Add the first one!</div>`;
-      } else {
-        state.bucketList.forEach((item) => {
-          const row = document.createElement("div");
-          row.className = `bucket-item ${item.done ? "done" : ""}`;
+        return;
+      }
 
+      state.bucketList.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = `bucket-item ${item.done ? "done" : ""}`;
+        const authorRole = item.by || "Him";
+
+        if (editingBucketKey && editingBucketKey === item._key) {
+          const editForm = document.createElement("form");
+          editForm.className = "bucket-edit-form";
+
+          const editInput = document.createElement("input");
+          editInput.type = "text";
+          editInput.value = item.text || "";
+          editInput.required = true;
+
+          const saveBtn = document.createElement("button");
+          saveBtn.type = "submit";
+          saveBtn.className = "btn-primary";
+          saveBtn.textContent = "Save";
+
+          const cancelBtn = document.createElement("button");
+          cancelBtn.type = "button";
+          cancelBtn.className = "btn-ghost";
+          cancelBtn.textContent = "Cancel";
+          cancelBtn.addEventListener("click", () => {
+            editingBucketKey = null;
+            renderBucketList(true);
+          });
+
+          editInput.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+              editingBucketKey = null;
+              renderBucketList(true);
+            }
+          });
+
+          editForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const updatedText = editInput.value.trim();
+            if (!updatedText) return;
+            editingBucketKey = null;
+            db.ref(`bucketList/${item._key}`).update({
+              text: updatedText,
+              editedAt: Date.now()
+            }).then(() => {
+              showToast("✎", "Bucket list item updated!", { subtle: true, duration: 2000 });
+            }).finally(() => {
+              renderBucketList(true);
+            });
+          });
+
+          editForm.appendChild(editInput);
+          editForm.appendChild(saveBtn);
+          editForm.appendChild(cancelBtn);
+          row.appendChild(editForm);
+
+          setTimeout(() => {
+            editInput.focus();
+            const end = editInput.value.length;
+            editInput.setSelectionRange(end, end);
+          }, 0);
+        } else {
+          const main = document.createElement("div");
+          main.className = "bucket-row-main";
           const textSpan = document.createElement("span");
           textSpan.className = "bucket-text";
           textSpan.textContent = `${item.done ? "✅" : "🤍"} ${item.text}`;
-
-          const bySpan = document.createElement("span");
-          bySpan.className = "bucket-by";
-          bySpan.textContent = getDisplayName(item.by);
-
-          row.appendChild(textSpan);
-          row.appendChild(bySpan);
-
-          row.addEventListener("click", () => {
+          main.appendChild(textSpan);
+          main.addEventListener("click", () => {
             if (item._key) {
               db.ref(`bucketList/${item._key}/done`).set(!item.done);
             }
           });
 
-          bucketList.appendChild(row);
-        });
-      }
+          const right = document.createElement("div");
+          right.className = "bucket-row-right";
+
+          const bySpan = document.createElement("span");
+          bySpan.className = "bucket-by";
+          bySpan.textContent = getDisplayName(authorRole);
+          right.appendChild(bySpan);
+
+          if (currentWho && authorRole === currentWho && item._key) {
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "icon-edit-btn";
+            editBtn.title = "Edit item";
+            editBtn.textContent = "✎";
+            editBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              editingBucketKey = item._key;
+              renderBucketList(true);
+            });
+            right.appendChild(editBtn);
+          }
+
+          row.appendChild(main);
+          row.appendChild(right);
+        }
+
+        bucketList.appendChild(row);
+      });
+    }
+
+    function renderAll() {
+      renderPresenceAndStatus();
+      renderNotifications();
+      renderJournalFeed(false);
+      renderMissPing();
+      renderBucketList(false);
     }
 
     function publishLiveStatus(text) {
@@ -1506,13 +2403,7 @@
     });
 
     tabButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const targetId = btn.dataset.tab;
-        tabButtons.forEach((b) => b.classList.remove("active"));
-        tabPanels.forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(targetId).classList.add("active");
-      });
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
     function updateDaysCounter() {
@@ -1585,11 +2476,21 @@
     });
 
     function showUnlocked(role) {
+      editingNoteKey = null;
+      editingBucketKey = null;
+      notifPanel.classList.remove("open");
+      state.notifications.forEach((n) => knownNotifKeys.add(n._key));
+
       applyRolePage(role);
+      updateBrowserNotifBtn();
       lockScreen.style.display = "none";
       appSpace.style.display = "block";
       startPresenceForRole(role);
-      renderAll();
+      renderPresenceAndStatus();
+      renderNotifications();
+      renderJournalFeed(true);
+      renderMissPing();
+      renderBucketList(true);
       setMusicState(true);
     }
 
@@ -1597,6 +2498,9 @@
       const prevRole = currentWho;
       stopPresenceForRole(prevRole);
       currentWho = null;
+      editingNoteKey = null;
+      editingBucketKey = null;
+      notifPanel.classList.remove("open");
       setMusicState(false);
       document.body.classList.remove("role-Him", "role-Her");
       appSpace.style.display = "none";
@@ -1605,6 +2509,7 @@
       passwordInput.type = "password";
       togglePassBtn.textContent = "👁";
       errorMsg.textContent = "";
+      renderNotifications();
     }
 
     lockForm.addEventListener("submit", async (e) => {
@@ -1655,15 +2560,34 @@
       journalInput.value = "";
       selectedMood = "";
       moodPills.forEach((c) => c.classList.remove("selected"));
+      if (editingNoteKey) {
+        showToast("📖", "Story posted! Save/cancel your edit to refresh the list.", { subtle: true, duration: 3000 });
+      }
     });
 
     missBtn.addEventListener("click", () => {
       spawnHearts();
-      const newTotal = (Number(state.missPing.total) || 0) + 1;
-      db.ref("missPing").set({
-        by: currentWho || "Him",
-        timestamp: Date.now(),
-        total: newTotal
+      const sender = currentWho || "Him";
+      const partner = getPartnerRole(sender);
+      const now = Date.now();
+
+      db.ref("missPing").transaction((current) => {
+        const prevTotal = Number(current?.total) || 0;
+        return {
+          by: sender,
+          timestamp: now,
+          total: prevTotal + 1
+        };
+      }, (err, committed, snap) => {
+        if (err || !committed) return;
+        const updatedTotal = Number(snap?.val()?.total) || undefined;
+        pushNotification({
+          type: "miss",
+          from: sender,
+          to: partner,
+          total: updatedTotal
+        });
+        showToast("🩷", `Miss ping sent to ${getDisplayName(partner)}!`, { subtle: true, duration: 2200 });
       });
     });
 

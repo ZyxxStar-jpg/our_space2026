@@ -39,6 +39,11 @@
       position: relative;
     }
 
+    body.love-locked {
+      overflow: hidden;
+      touch-action: none;
+    }
+
     .aurora-bg {
       position: fixed;
       inset: -20%;
@@ -448,6 +453,51 @@
       color: #86efac;
     }
 
+    .mini-btn.danger:hover {
+      border-color: rgba(251, 113, 133, 0.55);
+      color: #fda4af;
+    }
+
+    .q-admin-status {
+      padding: 10px 13px;
+      border-radius: 13px;
+      background: rgba(10, 8, 20, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .q-admin-status strong {
+      color: #f9a8d4;
+    }
+
+    .q-admin-form {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .q-admin-form input {
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      border-radius: 11px;
+    }
+
+    .q-admin-form button {
+      padding: 9px 13px;
+      font-size: 0.78rem;
+      border-radius: 11px;
+      white-space: nowrap;
+    }
+
+    .q-admin-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
     .notif-list {
       display: flex;
       flex-direction: column;
@@ -527,7 +577,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      z-index: 200;
+      z-index: 420;
       pointer-events: none;
     }
 
@@ -1162,18 +1212,344 @@
       background: linear-gradient(90deg, transparent, rgba(216, 180, 254, 0.4), transparent);
     }
 
+    /* One-Time Special Question Modal */
+    .love-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(5, 4, 12, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .love-modal-overlay.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .love-modal-glow {
+      position: absolute;
+      width: min(88vw, 480px);
+      height: min(88vw, 480px);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 35%, rgba(236, 72, 153, 0.28), transparent 60%),
+        radial-gradient(circle at 70% 65%, rgba(168, 85, 247, 0.28), transparent 62%);
+      filter: blur(42px);
+      pointer-events: none;
+      animation: auroraFloat 10s ease-in-out infinite alternate;
+    }
+
+    .love-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      padding: 32px 26px 28px;
+      border-radius: 28px;
+      background: linear-gradient(160deg, rgba(24, 18, 44, 0.94), rgba(13, 10, 24, 0.96));
+      border: 1px solid rgba(236, 72, 153, 0.42);
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.75),
+        0 0 42px rgba(236, 72, 153, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      text-align: center;
+      overflow: hidden;
+      animation: loveCardPop 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .love-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 18%;
+      right: 18%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(249, 168, 212, 0.8), transparent);
+    }
+
+    .love-card.is-nudging {
+      animation: loveCardNudge 0.4s ease;
+    }
+
+    @keyframes loveCardPop {
+      from { opacity: 0; transform: translateY(18px) scale(0.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes loveCardNudge {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-0.8deg); }
+      40% { transform: translateX(8px) rotate(0.8deg); }
+      60% { transform: translateX(-5px) rotate(-0.4deg); }
+      80% { transform: translateX(5px) rotate(0.4deg); }
+    }
+
+    .love-preview-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: none;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      z-index: 10;
+    }
+
+    .love-preview-close:hover {
+      color: #fff;
+      border-color: var(--border-bright);
+    }
+
+    .love-emblem {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.95rem;
+      background: radial-gradient(circle at 35% 35%, rgba(244, 114, 182, 0.3), rgba(168, 85, 247, 0.18));
+      border: 1px solid rgba(249, 168, 212, 0.45);
+      box-shadow: 0 0 28px rgba(236, 72, 153, 0.35);
+      animation: emblemFloat 3.4s ease-in-out infinite;
+    }
+
+    @keyframes emblemFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .love-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(236, 72, 153, 0.14);
+      border: 1px solid rgba(236, 72, 153, 0.35);
+      color: #fbcfe8;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .love-question-title {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 2.35rem;
+      font-weight: 400;
+      line-height: 1.12;
+      background: linear-gradient(135deg, #ffffff 10%, #f5d0fe 55%, #f9a8d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    .love-subtitle {
+      font-size: 0.86rem;
+      color: #b7aed4;
+      line-height: 1.48;
+      margin-bottom: 10px;
+    }
+
+    .love-reaction-line {
+      min-height: 22px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #f9a8d4;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      margin-bottom: 8px;
+    }
+
+    .love-reaction-line.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .love-dodge-chip {
+      display: none;
+      margin: 0 auto 12px;
+      width: fit-content;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(216, 180, 254, 0.35);
+      color: #e9d5ff;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .love-dodge-chip.show {
+      display: inline-block;
+    }
+
+    .love-arena {
+      position: relative;
+      width: 100%;
+      min-height: 62px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      transition: min-height 0.28s ease;
+    }
+
+    .love-arena.is-dodging {
+      display: block;
+      min-height: 178px;
+      text-align: center;
+    }
+
+    .love-yes-btn {
+      position: relative;
+      z-index: 2;
+      padding: 13px 24px;
+      border-radius: 999px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #ec4899, #a855f7);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 10px 30px rgba(236, 72, 153, 0.42), 0 0 18px rgba(168, 85, 247, 0.35);
+      transform: scale(var(--yes-scale, 1));
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+
+    .love-yes-btn.is-hyped {
+      box-shadow: 0 12px 38px rgba(236, 72, 153, 0.65), 0 0 28px rgba(244, 114, 182, 0.55);
+      animation: yesHeartbeat 1.15s ease-in-out infinite;
+    }
+
+    @keyframes yesHeartbeat {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.16); }
+    }
+
+    .love-arena.is-dodging .love-yes-btn {
+      margin-top: 6px;
+    }
+
+    .love-no-btn {
+      position: relative;
+      z-index: 3;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(186, 134, 252, 0.28);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      white-space: nowrap;
+      transition:
+        left 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+        top 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+        transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background 0.2s ease,
+        color 0.2s ease;
+    }
+
+    .love-no-btn.is-escaping {
+      position: absolute;
+      margin: 0;
+    }
+
+    .love-no-btn.is-refusing {
+      animation: noRefusePulse 0.32s ease;
+    }
+
+    @keyframes noRefusePulse {
+      0% { border-color: rgba(251, 113, 133, 0.85); color: #fda4af; box-shadow: 0 0 18px rgba(251, 113, 133, 0.38); }
+      100% { border-color: rgba(186, 134, 252, 0.28); color: var(--text-muted); box-shadow: none; }
+    }
+
+    .love-footer-whisper {
+      margin-top: 14px;
+      font-size: 0.72rem;
+      color: rgba(180, 168, 214, 0.62);
+      letter-spacing: 0.04em;
+    }
+
+    .love-celebrate-view {
+      display: none;
+      animation: celebratePop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes celebratePop {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .love-celebrate-title {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 2.45rem;
+      font-weight: 400;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #fff 15%, #fbcfe8 55%, #e9d5ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .love-celebrate-sub {
+      font-size: 0.9rem;
+      color: #d7cef0;
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .love-celebrate-stats {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(236, 72, 153, 0.16);
+      border: 1px solid rgba(236, 72, 153, 0.36);
+      color: #fbcfe8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .love-enter-btn {
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: 999px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      box-shadow: 0 10px 30px rgba(236, 72, 153, 0.36);
+    }
+
     .floating-heart {
       position: fixed;
-      bottom: 25%;
-      font-size: 1.6rem;
+      bottom: 22%;
+      font-size: 1.65rem;
       pointer-events: none;
-      animation: floatHeart 1.8s ease-out forwards;
-      z-index: 99;
+      animation: floatHeart 1.9s ease-out forwards;
+      z-index: 400;
     }
 
     @keyframes floatHeart {
-      0% { opacity: 1; transform: translateY(0) scale(0.8); }
-      100% { opacity: 0; transform: translateY(-180px) scale(1.35); }
+      0% { opacity: 1; transform: translateY(0) scale(0.75); }
+      100% { opacity: 0; transform: translateY(-210px) scale(1.4); }
     }
 
     .click-sparkle {
@@ -1182,7 +1558,7 @@
       font-size: 0.95rem;
       transform: translate(-50%, -50%);
       animation: sparklePop 0.9s ease-out forwards;
-      z-index: 99;
+      z-index: 410;
     }
 
     @keyframes sparklePop {
@@ -1205,6 +1581,7 @@
       .header-actions { gap: 6px; }
       .music-toggle-btn, .btn-ghost, .notif-btn { padding: 6px 10px; font-size: 0.74rem; }
       .notif-panel { padding: 12px 13px; margin-bottom: 10px; }
+      .q-admin-form { flex-wrap: wrap; }
       .music-player-card, .live-status-card, .room-banner, .composer, .card-block { padding: 12px 14px; margin-bottom: 10px; }
       .vinyl-disc { width: 32px; height: 32px; }
       .music-now-title { font-size: 0.84rem; }
@@ -1222,6 +1599,13 @@
       .journal-card { padding: 12px 14px; border-radius: 15px; }
       .journal-body { font-size: 0.86rem; }
       .aesthetic-ribbon { margin-top: 18px; font-size: 0.92rem; }
+      .love-card { padding: 26px 18px 22px; border-radius: 24px; }
+      .love-emblem { width: 58px; height: 58px; font-size: 1.7rem; }
+      .love-question-title { font-size: 2rem; }
+      .love-celebrate-title { font-size: 2.1rem; }
+      .love-arena.is-dodging { min-height: 168px; }
+      .love-yes-btn { padding: 11px 20px; font-size: 0.88rem; }
+      .love-no-btn { padding: 10px 16px; font-size: 0.82rem; }
     }
   </style>
 </head>
@@ -1234,6 +1618,39 @@
     <span class="shooting-star"></span>
   </div>
   <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- One-Time Special Question Popup -->
+  <div id="love-modal-overlay" class="love-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="love-question-title">
+    <div class="love-modal-glow"></div>
+    <div id="love-card" class="love-card">
+      <button id="love-preview-close" class="love-preview-close" type="button">Close preview ✕</button>
+
+      <div id="love-question-stage">
+        <div class="love-emblem" aria-hidden="true">💌</div>
+        <div id="love-badge" class="love-badge">one tiny question · 05.09.26</div>
+        <h2 id="love-question-title" class="love-question-title">Do you love me?</h2>
+        <p id="love-subtitle" class="love-subtitle">be honest… though one button might disagree tonight 🌙</p>
+        <div id="love-reaction-line" class="love-reaction-line" aria-live="polite"></div>
+        <div id="love-dodge-chip" class="love-dodge-chip">No dodges: 0</div>
+
+        <div id="love-arena" class="love-arena">
+          <button id="love-yes-btn" class="love-yes-btn" type="button">Yes, always 🩷</button>
+          <button id="love-no-btn" class="love-no-btn" type="button">No</button>
+        </div>
+
+        <div class="love-footer-whisper">only shows once · locked until answered</div>
+      </div>
+
+      <div id="love-celebrate-view" class="love-celebrate-view">
+        <div class="love-emblem" aria-hidden="true">🩷</div>
+        <div class="love-badge">answered forever · 05.09.26</div>
+        <h2 class="love-celebrate-title">I KNEW IT! ✨</h2>
+        <p id="love-celebrate-sub" class="love-celebrate-sub">Under the same night sky since 05.09.26 — you just made strawberry mochi's whole night.</p>
+        <div id="love-celebrate-stats" class="love-celebrate-stats"></div>
+        <button id="love-enter-btn" class="love-enter-btn" type="button">Enter Our Space ✨</button>
+      </div>
+    </div>
+  </div>
 
   <div class="container">
     <section id="lock-screen" class="glass lock-screen">
@@ -1272,12 +1689,30 @@
         </div>
         <div class="header-actions">
           <button id="music-onoff-btn" class="music-toggle-btn" type="button">🎵 Music: OFF</button>
+          <button id="question-admin-btn" class="notif-btn" type="button" style="display: none;" aria-label="Special Question Controls" title="Special Question">💌</button>
           <button id="notif-toggle-btn" class="notif-btn" type="button" aria-label="Notifications">
             🔔<span id="notif-badge" class="notif-badge">0</span>
           </button>
           <button id="lock-btn" class="btn-ghost" type="button">Lock</button>
         </div>
       </header>
+
+      <!-- Him-only Secret Question Control Panel -->
+      <section id="question-admin-panel" class="glass notif-panel" aria-label="Special question control panel">
+        <div class="notif-panel-head">
+          <span class="notif-panel-title">One-Time Question (for Bwaldorf)</span>
+          <div class="notif-panel-actions">
+            <button id="q-preview-btn" class="mini-btn" type="button">Preview</button>
+            <button id="q-reset-btn" class="mini-btn danger" type="button">Reset for Her</button>
+          </div>
+        </div>
+        <div id="q-admin-status" class="q-admin-status">Loading status…</div>
+        <form id="q-admin-form" class="q-admin-form">
+          <input id="q-admin-input" type="text" maxlength="90" placeholder="Question text..." required />
+          <button type="submit" class="btn-primary">Save Text</button>
+        </form>
+        <div class="q-admin-hint">Only appears to Bwaldorf once when she unlocks (until reset).</div>
+      </section>
 
       <section id="notif-panel" class="glass notif-panel" aria-label="Notifications panel">
         <div class="notif-panel-head">
@@ -1472,6 +1907,28 @@
       Her: "Bwaldorf"
     };
 
+    const DEFAULT_QUESTION_TEXT = "Do you love me?";
+    const NO_LABELS = [
+      "Wait… no? 🥺",
+      "Nope! 🏃",
+      "Nuh-uh 🙈",
+      "Error 404 🚫",
+      "Still trying? 😭",
+      "Can't click me",
+      "nice try 😝",
+      "locked out 🔒"
+    ];
+    const NO_REACTIONS = [
+      "eh wrong button maybe?? 👀",
+      "the No button literally ran away lol 😭",
+      "it's officially refusing to be clicked ✨",
+      "system error: only YES is accepted tonight 🚫💜",
+      "the harder you chase No, the bigger YES gets 👀",
+      "okay okay it's on strike until you tap YES 😤",
+      "give up Bwaldorf, even the stars know the answer 🌙",
+      "resistance is futile, strawberry mochi wins 🩷"
+    ];
+
     const SPECIAL_DATE = new Date("2026-09-05T00:00:00");
     const BROWSER_ALERTS_KEY = "our_space_browser_alerts_v1";
 
@@ -1491,7 +1948,14 @@
       notes: [],
       missPing: { total: 0, by: null, timestamp: null },
       bucketList: [],
-      notifications: []
+      notifications: [],
+      specialQuestion: {
+        answered: false,
+        answer: null,
+        noAttempts: 0,
+        answeredAt: null,
+        questionText: DEFAULT_QUESTION_TEXT
+      }
     };
 
     let currentWho = null;
@@ -1501,6 +1965,11 @@
     // Inline editing state
     let editingNoteKey = null;
     let editingBucketKey = null;
+
+    // One-time question state
+    let isQuestionPreview = false;
+    let noAttempts = 0;
+    let lastDodgeAt = 0;
 
     // Notification tracking
     let hasLoadedInitialNotifs = false;
@@ -1518,6 +1987,33 @@
     const errorMsg = document.getElementById("error-msg");
     const lockBtn = document.getElementById("lock-btn");
     const daysCounter = document.getElementById("days-counter");
+
+    // Modal DOM refs
+    const loveModalOverlay = document.getElementById("love-modal-overlay");
+    const loveCard = document.getElementById("love-card");
+    const lovePreviewClose = document.getElementById("love-preview-close");
+    const loveBadge = document.getElementById("love-badge");
+    const loveQuestionStage = document.getElementById("love-question-stage");
+    const loveQuestionTitle = document.getElementById("love-question-title");
+    const loveSubtitle = document.getElementById("love-subtitle");
+    const loveReactionLine = document.getElementById("love-reaction-line");
+    const loveDodgeChip = document.getElementById("love-dodge-chip");
+    const loveArena = document.getElementById("love-arena");
+    const loveYesBtn = document.getElementById("love-yes-btn");
+    const loveNoBtn = document.getElementById("love-no-btn");
+    const loveCelebrateView = document.getElementById("love-celebrate-view");
+    const loveCelebrateSub = document.getElementById("love-celebrate-sub");
+    const loveCelebrateStats = document.getElementById("love-celebrate-stats");
+    const loveEnterBtn = document.getElementById("love-enter-btn");
+
+    // Him-only Question Admin DOM refs
+    const questionAdminBtn = document.getElementById("question-admin-btn");
+    const questionAdminPanel = document.getElementById("question-admin-panel");
+    const qPreviewBtn = document.getElementById("q-preview-btn");
+    const qResetBtn = document.getElementById("q-reset-btn");
+    const qAdminStatus = document.getElementById("q-admin-status");
+    const qAdminForm = document.getElementById("q-admin-form");
+    const qAdminInput = document.getElementById("q-admin-input");
 
     const notifToggleBtn = document.getElementById("notif-toggle-btn");
     const notifBadge = document.getElementById("notif-badge");
@@ -1572,8 +2068,19 @@
         const countPart = n.total ? ` (#${n.total})` : "";
         return `${senderName} tapped "I Miss You"${countPart}`;
       }
+      if (n.type === "question") {
+        const dodges = Number(n.noAttempts) || 0;
+        const dodgeText = dodges > 0 ? ` (dodged "No" ${dodges}×)` : " (first try!)";
+        return `${senderName} answered "YES" to "${n.questionText || DEFAULT_QUESTION_TEXT}"${dodgeText}`;
+      }
       const preview = n.preview ? ` · "${n.preview}${n.preview.length >= 48 ? "…" : ""}"` : "";
       return `${senderName} liked your story${preview}`;
+    }
+
+    function getNotifIcon(n) {
+      if (n.type === "miss") return "🩷";
+      if (n.type === "question") return "💌";
+      return "♥";
     }
 
     function formatShortTime(ts) {
@@ -1695,13 +2202,15 @@
       if (Notification.permission !== "granted") return;
       if (!getBrowserAlertsEnabled()) return;
       try {
-        const sysNotif = new Notification(
-          n.type === "miss" ? "🩷 I Miss You!" : "♥ New Like",
-          {
-            body: formatNotifMessage(n),
-            tag: n.type === "miss" ? "our-space-miss" : `our-space-like-${n.noteKey || n._key}`
-          }
-        );
+        const title = n.type === "miss"
+          ? "🩷 I Miss You!"
+          : (n.type === "question" ? "💌 She Answered!" : "♥ New Like");
+        const sysNotif = new Notification(title, {
+          body: formatNotifMessage(n),
+          tag: n.type === "miss"
+            ? "our-space-miss"
+            : (n.type === "question" ? "our-space-question" : `our-space-like-${n.noteKey || n._key}`)
+        });
         sysNotif.onclick = () => {
           window.focus();
           openNotificationTarget(n);
@@ -1721,6 +2230,15 @@
         db.ref(`notifications/${n._key}/read`).set(true);
       }
       notifPanel.classList.remove("open");
+
+      if (n.type === "question") {
+        if (currentWho === "Him") {
+          questionAdminPanel.classList.add("open");
+          renderQuestionAdmin();
+          questionAdminPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        return;
+      }
 
       if (n.type === "miss") {
         switchTab("vibes-panel");
@@ -1763,6 +2281,7 @@
     }
 
     notifToggleBtn.addEventListener("click", () => {
+      questionAdminPanel.classList.remove("open");
       notifPanel.classList.toggle("open");
       updateBrowserNotifBtn();
     });
@@ -1780,7 +2299,349 @@
       }
     });
 
+    // Special Question Modal Logic
+    function spawnCelebrationBurst() {
+      const icons = ["🩷", "💜", "✨", "🤍", "💖", "🌙"];
+      for (let i = 0; i < 20; i++) {
+        const el = document.createElement("div");
+        el.className = "floating-heart";
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.style.left = `${8 + Math.random() * 84}%`;
+        el.style.bottom = `${10 + Math.random() * 35}%`;
+        el.style.fontSize = `${1.2 + Math.random() * 1.15}rem`;
+        el.style.animationDelay = `${i * 0.055}s`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2400);
+      }
+    }
+
+    function openLoveModal(previewMode = false) {
+      isQuestionPreview = Boolean(previewMode);
+      noAttempts = 0;
+      lastDodgeAt = 0;
+
+      const qText = (state.specialQuestion.questionText || DEFAULT_QUESTION_TEXT).trim() || DEFAULT_QUESTION_TEXT;
+      loveQuestionTitle.textContent = qText;
+      loveBadge.textContent = isQuestionPreview ? "preview mode · 05.09.26" : "one tiny question · 05.09.26";
+      lovePreviewClose.style.display = isQuestionPreview ? "inline-flex" : "none";
+
+      loveQuestionStage.style.display = "block";
+      loveCelebrateView.style.display = "none";
+
+      loveReactionLine.textContent = "";
+      loveReactionLine.classList.remove("is-visible");
+      loveDodgeChip.textContent = "No dodges: 0";
+      loveDodgeChip.classList.remove("show");
+
+      loveArena.classList.remove("is-dodging");
+      loveYesBtn.style.removeProperty("--yes-scale");
+      loveYesBtn.classList.remove("is-hyped");
+
+      loveNoBtn.textContent = "No";
+      loveNoBtn.classList.remove("is-escaping", "is-refusing");
+      loveNoBtn.style.left = "";
+      loveNoBtn.style.top = "";
+      loveNoBtn.style.transform = "";
+
+      loveModalOverlay.classList.add("open");
+      document.body.classList.add("love-locked");
+    }
+
+    function closeLoveModal() {
+      loveModalOverlay.classList.remove("open");
+      document.body.classList.remove("love-locked");
+      isQuestionPreview = false;
+    }
+
+    function dodgeNoButton() {
+      const now = Date.now();
+      if (now - lastDodgeAt < 260) return;
+      lastDodgeAt = now;
+
+      noAttempts += 1;
+      if (navigator.vibrate) {
+        try { navigator.vibrate(25); } catch {}
+      }
+
+      const wasEscaping = loveNoBtn.classList.contains("is-escaping");
+      let startLeft = 0;
+      let startTop = 0;
+
+      if (!wasEscaping) {
+        const prevArenaRect = loveArena.getBoundingClientRect();
+        const prevNoRect = loveNoBtn.getBoundingClientRect();
+        startLeft = prevNoRect.left - prevArenaRect.left;
+        startTop = prevNoRect.top - prevArenaRect.top;
+
+        loveArena.classList.add("is-dodging");
+        loveNoBtn.classList.add("is-escaping");
+        loveNoBtn.style.left = `${Math.round(startLeft)}px`;
+        loveNoBtn.style.top = `${Math.round(startTop)}px`;
+        void loveNoBtn.offsetWidth;
+      }
+
+      const arenaRect = loveArena.getBoundingClientRect();
+      const yesRect = loveYesBtn.getBoundingClientRect();
+
+      loveNoBtn.textContent = NO_LABELS[(noAttempts - 1) % NO_LABELS.length];
+      loveReactionLine.textContent = NO_REACTIONS[(noAttempts - 1) % NO_REACTIONS.length];
+      loveReactionLine.classList.add("is-visible");
+
+      loveDodgeChip.textContent = `No dodges: ${noAttempts} 🏃`;
+      loveDodgeChip.classList.add("show");
+
+      const noScale = Math.max(0.76, 1 - noAttempts * 0.032);
+      const yesScale = Math.min(1.26, 1 + noAttempts * 0.045);
+      const tilt = (Math.random() * 18 - 9).toFixed(1);
+
+      loveYesBtn.style.setProperty("--yes-scale", yesScale.toFixed(3));
+      loveYesBtn.classList.add("is-hyped");
+
+      const noW = loveNoBtn.offsetWidth || 96;
+      const noH = loveNoBtn.offsetHeight || 40;
+      const pad = 6;
+      const maxX = Math.max(pad, arenaRect.width - noW - pad);
+      const maxY = Math.max(pad, arenaRect.height - noH - pad);
+
+      const relYes = {
+        left: (yesRect.left - arenaRect.left) - 12,
+        right: (yesRect.right - arenaRect.left) + 12,
+        top: (yesRect.top - arenaRect.top) - 10,
+        bottom: (yesRect.bottom - arenaRect.top) + 12
+      };
+
+      const prevLeft = parseFloat(loveNoBtn.style.left) || startLeft;
+      const prevTop = parseFloat(loveNoBtn.style.top) || startTop;
+
+      let bestX = pad;
+      let bestY = maxY;
+      let found = false;
+
+      for (let i = 0; i < 40; i++) {
+        const candX = pad + Math.random() * Math.max(0, maxX - pad);
+        const candY = pad + Math.random() * Math.max(0, maxY - pad);
+
+        const overlapsYes = !(
+          candX + noW < relYes.left ||
+          candX > relYes.right ||
+          candY + noH < relYes.top ||
+          candY > relYes.bottom
+        );
+        const movedFar = Math.hypot(candX - prevLeft, candY - prevTop) > 52;
+
+        if (!overlapsYes && movedFar) {
+          bestX = candX;
+          bestY = candY;
+          found = true;
+          break;
+        }
+        if (!overlapsYes && !found) {
+          bestX = candX;
+          bestY = candY;
+        }
+      }
+
+      if (!found && Math.hypot(bestX - prevLeft, bestY - prevTop) < 30) {
+        const corners = [
+          [pad, maxY],
+          [maxX, maxY],
+          [pad, pad],
+          [maxX, pad]
+        ];
+        let furthest = corners[0];
+        let maxDist = -1;
+        corners.forEach(([cx, cy]) => {
+          const d = Math.hypot(cx - prevLeft, cy - prevTop);
+          if (d > maxDist) {
+            maxDist = d;
+            furthest = [cx, cy];
+          }
+        });
+        bestX = furthest[0];
+        bestY = furthest[1];
+      }
+
+      loveNoBtn.style.left = `${Math.round(bestX)}px`;
+      loveNoBtn.style.top = `${Math.round(bestY)}px`;
+      loveNoBtn.style.transform = `scale(${noScale.toFixed(3)}) rotate(${tilt}deg)`;
+
+      loveNoBtn.classList.remove("is-refusing");
+      void loveNoBtn.offsetWidth;
+      loveNoBtn.classList.add("is-refusing");
+    }
+
+    function nudgeLoveCard(msg) {
+      loveCard.classList.remove("is-nudging");
+      void loveCard.offsetWidth;
+      loveCard.classList.add("is-nudging");
+      loveReactionLine.textContent = msg;
+      loveReactionLine.classList.add("is-visible");
+    }
+
+    loveNoBtn.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse") dodgeNoButton();
+    });
+    loveNoBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      dodgeNoButton();
+    });
+    loveNoBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dodgeNoButton();
+    });
+    loveNoBtn.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        dodgeNoButton();
+      }
+    });
+
+    loveYesBtn.addEventListener("click", () => {
+      const finalDodges = noAttempts;
+      spawnCelebrationBurst();
+
+      if (!isQuestionPreview) {
+        const now = Date.now();
+        const questionText = (state.specialQuestion.questionText || DEFAULT_QUESTION_TEXT).trim() || DEFAULT_QUESTION_TEXT;
+        db.ref("specialQuestion").update({
+          answered: true,
+          answer: "Yes",
+          noAttempts: finalDodges,
+          answeredAt: now,
+          questionText
+        });
+
+        pushNotification({
+          type: "question",
+          from: currentWho || "Her",
+          to: "Him",
+          answer: "Yes",
+          noAttempts: finalDodges,
+          questionText
+        });
+      }
+
+      loveQuestionStage.style.display = "none";
+      loveCelebrateView.style.display = "block";
+      loveCelebrateStats.textContent = finalDodges === 0
+        ? "First try, zero hesitation — my heart literally melted 🥹"
+        : `Even after trying to hit No ${finalDodges} time${finalDodges === 1 ? "" : "s"} 😭🩷`;
+      loveCelebrateSub.textContent = isQuestionPreview
+        ? "Preview complete — nothing was saved to Firebase."
+        : "Under the same night sky since 05.09.26 — you just made strawberry mochi's whole night.";
+    });
+
+    loveEnterBtn.addEventListener("click", () => {
+      spawnHearts();
+      closeLoveModal();
+    });
+
+    lovePreviewClose.addEventListener("click", closeLoveModal);
+
+    loveModalOverlay.addEventListener("click", (e) => {
+      if (e.target === loveModalOverlay && !isQuestionPreview && loveQuestionStage.style.display !== "none") {
+        nudgeLoveCard("nope, can't leave without answering first 🥺");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && loveModalOverlay.classList.contains("open") && !isQuestionPreview && loveQuestionStage.style.display !== "none") {
+        e.preventDefault();
+        nudgeLoveCard("even Escape won't save you lol 🤭");
+      }
+    });
+
+    function checkAndShowSpecialQuestion() {
+      db.ref("specialQuestion").once("value").then((snap) => {
+        const val = snap.val() || {};
+        state.specialQuestion = {
+          answered: Boolean(val.answered),
+          answer: val.answer || null,
+          noAttempts: Number(val.noAttempts) || 0,
+          answeredAt: val.answeredAt || null,
+          questionText: val.questionText || DEFAULT_QUESTION_TEXT
+        };
+        if (!state.specialQuestion.answered && currentWho === "Her") {
+          setTimeout(() => {
+            if (currentWho === "Her" && !state.specialQuestion.answered) {
+              openLoveModal(false);
+            }
+          }, 420);
+        }
+      }).catch(() => {});
+    }
+
+    function renderQuestionAdmin() {
+      const sq = state.specialQuestion;
+      if (sq.answered) {
+        const when = sq.answeredAt ? ` · ${formatShortTime(sq.answeredAt)}` : "";
+        const dodges = Number(sq.noAttempts) || 0;
+        qAdminStatus.innerHTML = "";
+        const line1 = document.createElement("div");
+        line1.innerHTML = `Status: <strong>Answered "${sq.answer || "Yes"}" 🩷</strong>${when}`;
+        const line2 = document.createElement("div");
+        line2.style.color = "var(--text-muted)";
+        line2.style.marginTop = "2px";
+        line2.textContent = dodges > 0
+          ? `She tried clicking "No" ${dodges} time${dodges === 1 ? "" : "s"} before giving in 😭`
+          : "She clicked YES on the very first try, zero hesitation 🥹";
+        qAdminStatus.appendChild(line1);
+        qAdminStatus.appendChild(line2);
+      } else {
+        qAdminStatus.innerHTML = `Status: <strong>Waiting for Bwaldorf to unlock & answer</strong>`;
+      }
+
+      if (document.activeElement !== qAdminInput) {
+        qAdminInput.value = sq.questionText || DEFAULT_QUESTION_TEXT;
+      }
+    }
+
+    questionAdminBtn.addEventListener("click", () => {
+      notifPanel.classList.remove("open");
+      questionAdminPanel.classList.toggle("open");
+      renderQuestionAdmin();
+    });
+
+    qPreviewBtn.addEventListener("click", () => {
+      questionAdminPanel.classList.remove("open");
+      openLoveModal(true);
+    });
+
+    qResetBtn.addEventListener("click", () => {
+      if (!confirm("Reset the one-time question so it pops up again next time Bwaldorf logs in?")) return;
+      db.ref("specialQuestion").update({
+        answered: false,
+        answer: null,
+        noAttempts: 0,
+        answeredAt: null
+      }).then(() => {
+        showToast("💌", "Reset! She'll see it next time she unlocks.", { subtle: true, duration: 2800 });
+      });
+    });
+
+    qAdminForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = qAdminInput.value.trim();
+      if (!text) return;
+      db.ref("specialQuestion").update({ questionText: text }).then(() => {
+        showToast("✎", "Question text updated!", { subtle: true, duration: 2200 });
+      });
+    });
+
     // Firebase Realtime Database Listeners
+    db.ref("specialQuestion").on("value", (snap) => {
+      const val = snap.val() || {};
+      state.specialQuestion = {
+        answered: Boolean(val.answered),
+        answer: val.answer || null,
+        noAttempts: Number(val.noAttempts) || 0,
+        answeredAt: val.answeredAt || null,
+        questionText: val.questionText || DEFAULT_QUESTION_TEXT
+      };
+      renderQuestionAdmin();
+    });
+
     db.ref("liveStatus").on("value", (snap) => {
       const val = snap.val() || {};
       state.liveStatus = {
@@ -1846,7 +2707,7 @@
             if (currentWho && n.to === currentWho && !n.read) {
               playNotifChime();
               showToast(
-                n.type === "miss" ? "🩷" : "♥",
+                getNotifIcon(n),
                 formatNotifMessage(n),
                 { onClick: () => openNotificationTarget(n), duration: 5500 }
               );
@@ -2026,7 +2887,7 @@
 
         const icon = document.createElement("span");
         icon.className = "notif-icon";
-        icon.textContent = n.type === "miss" ? "🩷" : "♥";
+        icon.textContent = getNotifIcon(n);
 
         const content = document.createElement("div");
         content.className = "notif-content";
@@ -2057,7 +2918,6 @@
     }
 
     function renderJournalFeed(force = false) {
-      // Avoid interrupting an active typo edit when background updates arrive
       if (editingNoteKey && !force) return;
 
       journalFeed.innerHTML = "";
@@ -2364,14 +3224,6 @@
       });
     }
 
-    function renderAll() {
-      renderPresenceAndStatus();
-      renderNotifications();
-      renderJournalFeed(false);
-      renderMissPing();
-      renderBucketList(false);
-    }
-
     function publishLiveStatus(text) {
       const clean = text.trim();
       if (!clean) return;
@@ -2433,6 +3285,8 @@
       journalInput.placeholder = cfg.journalPlaceholder;
       statusCustomInput.placeholder = `Set ${displayName}'s live status...`;
 
+      questionAdminBtn.style.display = role === "Him" ? "inline-flex" : "none";
+
       roomBanner.classList.remove("him-room", "her-room");
       roomBanner.classList.add(role === "Her" ? "her-room" : "him-room");
     }
@@ -2479,6 +3333,7 @@
       editingNoteKey = null;
       editingBucketKey = null;
       notifPanel.classList.remove("open");
+      questionAdminPanel.classList.remove("open");
       state.notifications.forEach((n) => knownNotifKeys.add(n._key));
 
       applyRolePage(role);
@@ -2491,7 +3346,14 @@
       renderJournalFeed(true);
       renderMissPing();
       renderBucketList(true);
+      renderQuestionAdmin();
       setMusicState(true);
+
+      if (role === "Her") {
+        checkAndShowSpecialQuestion();
+      } else {
+        closeLoveModal();
+      }
     }
 
     function showLocked() {
@@ -2501,6 +3363,9 @@
       editingNoteKey = null;
       editingBucketKey = null;
       notifPanel.classList.remove("open");
+      questionAdminPanel.classList.remove("open");
+      questionAdminBtn.style.display = "none";
+      closeLoveModal();
       setMusicState(false);
       document.body.classList.remove("role-Him", "role-Her");
       appSpace.style.display = "none";

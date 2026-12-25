@@ -283,7 +283,7 @@
     .presence-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 0.68rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(100,116,139,0.16); color: #94a3b8; flex-shrink: 0; }
     .presence-pill.is-online { background: rgba(74,222,128,0.14); color: #86efac; }
     .status-current { font-size: 0.88rem; font-weight: 600; color: #fff; line-height: 1.35; overflow-wrap: anywhere; }
-    .status-updated { font-size: 0.7rem; color: var(--text-muted); margin-top: 4px; }
+    .status-updated { font-size: 0.69rem; color: var(--text-muted); margin-top: 4px; line-height: 1.32; }
     .status-presets, .mood-pills, .edit-mood-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .preset-chip, .mood-chip { background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 500; }
     .preset-chip:hover, .preset-chip.active, .mood-chip.selected { background: rgba(168,85,247,0.24); border-color: var(--purple); color: #f3e8ff; }
@@ -298,7 +298,7 @@
     .quick-card-title { font-size: 0.86rem; font-weight: 700; } .quick-card-sub { font-size: 0.72rem; color: var(--text-muted); }
     .quick-badge { font-size: 0.68rem; padding: 2px 7px; border-radius: 999px; background: rgba(236,72,153,0.22); color: #fbcfe8; font-weight: 700; }
 
-    /* Journal & Little Things */
+    /* Journal, Replies & Little Things */
     .composer-footer { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .posting-as { font-size: 0.8rem; color: var(--text-muted); }
     .journal-feed { display: flex; flex-direction: column; gap: 12px; }
@@ -313,12 +313,25 @@
     .edited-tag { color: #c4b5fd; opacity: 0.78; font-style: italic; margin-left: 5px; font-size: 0.68rem; }
     .journal-body { font-size: 0.92rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; color: #f4f0ff; }
     .journal-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
-    .journal-bottom-left { display: flex; align-items: center; gap: 6px; }
-    .heart-btn, .edit-btn, .icon-edit-btn { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: var(--text-muted); padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; }
+    .journal-bottom-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .heart-btn, .edit-btn, .reply-btn, .icon-edit-btn { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: var(--text-muted); padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; }
+    .reply-btn.active { background: rgba(168,85,247,0.22); border-color: rgba(168,85,247,0.45); color: #f3e8ff; }
     .icon-edit-btn { padding: 3px 8px; font-size: 0.72rem; }
     .heart-btn.liked { background: rgba(236,72,153,0.2); border-color: rgba(236,72,153,0.45); color: #f9a8d4; }
     .journal-edit-wrap { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
     .edit-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .story-replies { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; gap: 7px; }
+    .reply-item { padding: 8px 11px; border-radius: 12px; background: rgba(10,8,20,0.52); border: 1px solid rgba(255,255,255,0.06); }
+    .reply-item.from-Him { border-left: 2.5px solid var(--cyan); } .reply-item.from-Her { border-left: 2.5px solid var(--pink); }
+    .reply-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
+    .reply-author { font-size: 0.72rem; font-weight: 700; color: #e9d5ff; }
+    .reply-item.from-Him .reply-author { color: #7dd3fc; } .reply-item.from-Her .reply-author { color: #f9a8d4; }
+    .reply-meta-right { display: flex; align-items: center; gap: 6px; }
+    .reply-time { font-size: 0.67rem; color: var(--text-muted); }
+    .reply-text { font-size: 0.84rem; line-height: 1.45; color: var(--text-main); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .reply-form { display: flex; gap: 6px; align-items: center; margin-top: 2px; flex-wrap: wrap; }
+    .reply-form input { flex: 1; min-width: 150px; padding: 8px 11px; font-size: 0.82rem; border-radius: 11px; }
+    .reply-form .btn-primary, .reply-form .btn-ghost { padding: 8px 12px; font-size: 0.78rem; border-radius: 11px; }
     .miss-card { text-align: center; }
     .miss-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 0.82rem; color: var(--text-muted); }
     .miss-counter { background: rgba(236,72,153,0.15); border: 1px solid rgba(236,72,153,0.35); color: #f9a8d4; padding: 4px 11px; border-radius: 999px; font-weight: 600; }
@@ -382,7 +395,8 @@
     .swatch-btn.active { border-color: #fff; transform: scale(1.16); }
     .doodle-save-row { display: flex; gap: 8px; align-items: center; }
     .doodle-gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .doodle-item { border-radius: 14px; overflow: hidden; background: rgba(10,8,20,0.66); border: 1px solid rgba(255,255,255,0.08); }
+    .doodle-item { border-radius: 14px; overflow: hidden; background: rgba(10,8,20,0.66); border: 1px solid rgba(255,255,255,0.08); transition: box-shadow 0.35s ease, border-color 0.35s ease; }
+    .doodle-item.card-flash { border-color: var(--border-bright); box-shadow: 0 0 0 2px rgba(236,72,153,0.35), 0 0 22px rgba(168,85,247,0.35); }
     .doodle-item img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: #0d0a18; }
     .doodle-meta { padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .doodle-caption { font-size: 0.78rem; color: #f4f0ff; overflow-wrap: anywhere; } .doodle-by { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
@@ -820,6 +834,7 @@
     let selectedMood = "";
     let heartbeatTimer = null;
     let editingNoteKey = null;
+    let replyingNoteKey = null;
     let editingBucketKey = null;
     let isQuestionPreview = false;
     let noAttempts = 0;
@@ -916,6 +931,23 @@
     function formatShortTime(ts) {
       if (!ts) return "";
       return new Date(ts).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+    function formatLastSeen(ts) {
+      if (!ts) return "No update yet";
+      const d = new Date(ts);
+      if (isNaN(d.getTime())) return "No update yet";
+      const datePart = d.toLocaleDateString("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+      const timePart = d.toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).replace(".", ":");
+      return `Last seen ${datePart} · ${timePart}`;
     }
     function toLocalDateKey(ts) {
       const d = new Date(ts);
@@ -1079,6 +1111,8 @@
     function getNotifIcon(n) {
       if (n.type === "miss") return "🩷";
       if (n.type === "question") return "💌";
+      if (n.type === "doodle") return "🎨";
+      if (n.type === "reply") return "💬";
       if (n.type === "game_invite" || n.type === "game_accept") return "🎮";
       return "♥";
     }
@@ -1089,6 +1123,14 @@
         const d = Number(n.noAttempts) || 0;
         return `${sender} answered "YES" to "${n.questionText || DEFAULT_QUESTION_TEXT}"${d > 0 ? ` (dodged No ${d}×)` : " (first try!)"}`;
       }
+      if (n.type === "doodle") {
+        const cap = n.caption ? ` · "${n.caption}${n.caption.length >= 48 ? "…" : ""}"` : "";
+        return `${sender} added a new sketch${cap}`;
+      }
+      if (n.type === "reply") {
+        const preview = n.preview ? `: "${n.preview}${n.preview.length >= 48 ? "…" : ""}"` : "";
+        return `${sender} replied to a story${preview}`;
+      }
       if (n.type === "game_invite") return `${sender} invited you to play ${n.game === "rps" ? "Gunting-Batu-Kertas" : "Tic-Tac-Toe"}!`;
       if (n.type === "game_accept") return `${sender} accepted your ${n.game === "rps" ? "Gunting-Batu-Kertas" : "Tic-Tac-Toe"} invite!`;
       const preview = n.preview ? ` · "${n.preview}${n.preview.length >= 48 ? "…" : ""}"` : "";
@@ -1097,8 +1139,19 @@
     function maybeFireBrowserNotification(n) {
       if (typeof Notification === "undefined" || Notification.permission !== "granted" || !getBrowserAlertsEnabled()) return;
       try {
-        const titles = { miss: "🩷 I Miss You!", question: "💌 Answered!", game_invite: "🎮 Game Invite!", game_accept: "🎮 Match Started!", like: "♥ New Like" };
-        const sys = new Notification(titles[n.type] || "Our Space", { body: formatNotifMessage(n), tag: `our-space-${n.type}-${n.game || n.noteKey || n._key}` });
+        const titles = {
+          miss: "🩷 I Miss You!",
+          question: "💌 Answered!",
+          doodle: "🎨 New Sketch!",
+          reply: "💬 Story Reply",
+          game_invite: "🎮 Game Invite!",
+          game_accept: "🎮 Match Started!",
+          like: "♥ New Like"
+        };
+        const sys = new Notification(titles[n.type] || "Our Space", {
+          body: formatNotifMessage(n),
+          tag: `our-space-${n.type}-${n.doodleKey || n.game || n.noteKey || n._key}`
+        });
         sys.onclick = () => { window.focus(); openNotificationTarget(n); sys.close(); };
       } catch {}
     }
@@ -1106,6 +1159,23 @@
       if (!n) return;
       if (n._key && !n.read) db.ref(`notifications/${n._key}/read`).set(true);
       notifPanel.classList.remove("open");
+      if (n.type === "doodle") {
+        switchPanel("doodle-panel");
+        if (n.doodleKey) {
+          setTimeout(() => {
+            const cards = getEl("doodle-gallery").querySelectorAll("[data-doodle-key]");
+            for (const card of cards) {
+              if (card.dataset.doodleKey === n.doodleKey) {
+                card.scrollIntoView({ behavior: "smooth", block: "center" });
+                card.classList.add("card-flash");
+                setTimeout(() => card.classList.remove("card-flash"), 1900);
+                break;
+              }
+            }
+          }, 90);
+        }
+        return;
+      }
       if (n.type === "game_invite" || n.type === "game_accept") {
         switchPanel("games-panel");
         switchGameSubTab("multi-games");
@@ -1136,6 +1206,8 @@
       const isDup = state.notifications.some((n) =>
         n.type === payload.type && n.from === payload.from && n.to === payload.to &&
         (payload.type !== "like" || n.noteKey === payload.noteKey) &&
+        (payload.type !== "reply" || (n.noteKey === payload.noteKey && n.preview === payload.preview)) &&
+        (payload.type !== "doodle" || n.doodleKey === payload.doodleKey) &&
         (payload.type !== "game_invite" || n.game === payload.game) &&
         (now - (Number(n.timestamp) || 0)) < win
       );
@@ -1161,7 +1233,7 @@
       notifMarkAllBtn.disabled = unread === 0;
       notifList.innerHTML = "";
       if (!mine.length) {
-        notifList.innerHTML = `<div class="notif-empty">No notifications yet. Likes, miss pings & game invites show up here.</div>`;
+        notifList.innerHTML = `<div class="notif-empty">No notifications yet. Likes, replies, sketches, miss pings & game invites show up here.</div>`;
         return;
       }
       mine.forEach((n) => {
@@ -1250,9 +1322,9 @@
       renderPresencePill(getEl("him-presence-pill"), himOn);
       renderPresencePill(getEl("her-presence-pill"), herOn);
       getEl("him-status-text").textContent = him.text;
-      getEl("him-status-time").textContent = himOn ? "Active right now" : (him.lastSeen || him.updatedAt ? `Last seen ${new Date(him.lastSeen || him.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "No update yet");
+      getEl("him-status-time").textContent = himOn ? "Active right now" : formatLastSeen(him.lastSeen || him.updatedAt);
       getEl("her-status-text").textContent = her.text;
-      getEl("her-status-time").textContent = herOn ? "Active right now" : (her.lastSeen || her.updatedAt ? `Last seen ${new Date(her.lastSeen || her.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "No update yet");
+      getEl("her-status-time").textContent = herOn ? "Active right now" : formatLastSeen(her.lastSeen || her.updatedAt);
     }
     function publishLiveStatus(text) {
       const clean = text.trim();
@@ -1276,7 +1348,7 @@
       getEl("status-custom-input").value = "";
     });
 
-    // Journal
+    // Journal & Story Replies
     document.querySelectorAll("#mood-pills .mood-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
         if (selectedMood === chip.dataset.mood) { selectedMood = ""; chip.classList.remove("selected"); }
@@ -1284,7 +1356,7 @@
       });
     });
     function renderJournalFeed(force = false) {
-      if (editingNoteKey && !force) return;
+      if ((editingNoteKey || replyingNoteKey) && !force) return;
       const feed = getEl("journal-feed");
       feed.innerHTML = "";
       if (!state.notes.length) {
@@ -1293,6 +1365,12 @@
       }
       [...state.notes].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).forEach((item) => {
         const authorRole = item.author || "Him";
+        const repliesObj = item.replies || {};
+        const replies = Object.keys(repliesObj)
+          .map((rk) => ({ ...repliesObj[rk], _key: rk }))
+          .filter((r) => r && r.text)
+          .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+
         const card = document.createElement("article");
         card.className = `journal-card from-${authorRole}`;
         if (item._key) card.dataset.noteKey = item._key;
@@ -1346,8 +1424,20 @@
           const bLeft = document.createElement("div"); bLeft.className = "journal-bottom-left";
           if (currentWho && authorRole === currentWho && item._key) {
             const eb = document.createElement("button"); eb.type = "button"; eb.className = "edit-btn"; eb.textContent = "✎ Edit";
-            eb.addEventListener("click", () => { editingNoteKey = item._key; renderJournalFeed(true); });
+            eb.addEventListener("click", () => { replyingNoteKey = null; editingNoteKey = item._key; renderJournalFeed(true); });
             bLeft.appendChild(eb);
+          }
+          if (item._key) {
+            const isReplying = replyingNoteKey === item._key;
+            const rb = document.createElement("button"); rb.type = "button";
+            rb.className = `reply-btn ${isReplying ? "active" : ""}`;
+            rb.textContent = replies.length ? `💬 Reply (${replies.length})` : "💬 Reply";
+            rb.addEventListener("click", () => {
+              editingNoteKey = null;
+              replyingNoteKey = isReplying ? null : item._key;
+              renderJournalFeed(true);
+            });
+            bLeft.appendChild(rb);
           }
           const likes = Number(item.likes) || 0;
           const hb = document.createElement("button"); hb.type = "button";
@@ -1361,6 +1451,59 @@
             }
           });
           bottom.appendChild(bLeft); bottom.appendChild(hb); card.appendChild(bottom);
+
+          if (replies.length > 0 || replyingNoteKey === item._key) {
+            const rWrap = document.createElement("div"); rWrap.className = "story-replies";
+            replies.forEach((rep) => {
+              const repAuthor = rep.author || "Him";
+              const rItem = document.createElement("div"); rItem.className = `reply-item from-${repAuthor}`;
+              const rMeta = document.createElement("div"); rMeta.className = "reply-meta";
+              const rAuth = document.createElement("span"); rAuth.className = "reply-author"; rAuth.textContent = getDisplayName(repAuthor);
+              const rRight = document.createElement("div"); rRight.className = "reply-meta-right";
+              const rTime = document.createElement("span"); rTime.className = "reply-time"; rTime.textContent = formatShortTime(rep.timestamp || Date.now());
+              rRight.appendChild(rTime);
+              if (currentWho && repAuthor === currentWho && item._key && rep._key) {
+                const delRep = document.createElement("button"); delRep.type = "button"; delRep.className = "icon-edit-btn"; delRep.textContent = "✕"; delRep.title = "Delete reply";
+                delRep.addEventListener("click", () => {
+                  if (!confirm("Delete this reply?")) return;
+                  db.ref(`notes/${item._key}/replies/${rep._key}`).remove().then(() => renderJournalFeed(true));
+                });
+                rRight.appendChild(delRep);
+              }
+              rMeta.appendChild(rAuth); rMeta.appendChild(rRight);
+              const rTxt = document.createElement("div"); rTxt.className = "reply-text"; rTxt.textContent = rep.text;
+              rItem.appendChild(rMeta); rItem.appendChild(rTxt);
+              rWrap.appendChild(rItem);
+            });
+
+            if (replyingNoteKey === item._key) {
+              const rf = document.createElement("form"); rf.className = "reply-form";
+              const rInp = document.createElement("input"); rInp.type = "text"; rInp.maxLength = 280; rInp.placeholder = `Reply to ${getDisplayName(authorRole)}'s story...`; rInp.required = true;
+              const rSend = document.createElement("button"); rSend.type = "submit"; rSend.className = "btn-primary"; rSend.textContent = "Send";
+              const rCancel = document.createElement("button"); rCancel.type = "button"; rCancel.className = "btn-ghost"; rCancel.textContent = "Cancel";
+              rCancel.addEventListener("click", () => { replyingNoteKey = null; renderJournalFeed(true); });
+              rInp.addEventListener("keydown", (e) => { if (e.key === "Escape") { replyingNoteKey = null; renderJournalFeed(true); } });
+              rf.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const txt = rInp.value.trim();
+                if (!txt || !currentWho || !item._key) return;
+                const notifyTo = authorRole !== currentWho ? authorRole : getPartnerRole(currentWho);
+                replyingNoteKey = null;
+                db.ref(`notes/${item._key}/replies`).push({ author: currentWho, text: txt, timestamp: Date.now() })
+                  .then(() => {
+                    if (notifyTo && notifyTo !== currentWho) {
+                      pushNotification({ type: "reply", from: currentWho, to: notifyTo, noteKey: item._key, preview: txt.slice(0, 48) });
+                    }
+                    showToast("💬", "Reply sent!", { subtle: true, duration: 2000 });
+                  })
+                  .finally(() => renderJournalFeed(true));
+              });
+              rf.appendChild(rInp); rf.appendChild(rSend); rf.appendChild(rCancel);
+              rWrap.appendChild(rf);
+              setTimeout(() => rInp.focus(), 0);
+            }
+            card.appendChild(rWrap);
+          }
         }
         feed.appendChild(card);
       });
@@ -1775,11 +1918,16 @@
     getEl("doodle-save-btn").addEventListener("click", () => {
       if (!currentWho) return;
       if (!hasDrawn) { showToast("🎨", "Draw something first!", { subtle: true, duration: 2000 }); return; }
+      const saveBtn = getEl("doodle-save-btn");
+      saveBtn.disabled = true;
       const dataUrl = dCanvas.toDataURL("image/jpeg", 0.78), caption = getEl("doodle-caption-input").value.trim();
-      db.ref("doodles").push({ dataUrl, caption, by: currentWho, timestamp: Date.now() }).then(() => {
+      const newRef = db.ref("doodles").push();
+      newRef.set({ dataUrl, caption, by: currentWho, timestamp: Date.now() }).then(() => {
+        const partner = getPartnerRole(currentWho);
+        pushNotification({ type: "doodle", from: currentWho, to: partner, doodleKey: newRef.key, caption: caption.slice(0, 48) });
         getEl("doodle-caption-input").value = ""; resetDoodleCanvas();
-        showToast("🎨", "Sketch saved to gallery!", { subtle: true, duration: 2200 });
-      });
+        showToast("🎨", `Sketch saved & ${getDisplayName(partner)} notified!`, { subtle: true, duration: 2200 });
+      }).finally(() => { saveBtn.disabled = false; });
     });
     function renderDoodleGallery() {
       const gal = getEl("doodle-gallery"); gal.innerHTML = "";
@@ -1787,6 +1935,7 @@
       [...state.doodles].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).forEach((d) => {
         if (typeof d.dataUrl !== "string" || !d.dataUrl.startsWith("data:image/")) return;
         const card = document.createElement("div"); card.className = "doodle-item";
+        if (d._key) card.dataset.doodleKey = d._key;
         const img = document.createElement("img"); img.src = d.dataUrl; img.alt = d.caption || "Sketch";
         const meta = document.createElement("div"); meta.className = "doodle-meta";
         const txt = document.createElement("div"); txt.style.minWidth = "0";
@@ -2071,7 +2220,7 @@
       togglePassBtn.textContent = hidden ? "🙈" : "👁";
     });
     function showUnlocked(role) {
-      currentWho = role; editingNoteKey = null; editingBucketKey = null;
+      currentWho = role; editingNoteKey = null; replyingNoteKey = null; editingBucketKey = null;
       notifPanel.classList.remove("open");
       state.notifications.forEach((n) => knownNotifKeys.add(n._key));
       document.body.classList.remove("role-Him", "role-Her");
@@ -2085,7 +2234,7 @@
     }
     function showLocked() {
       stopPresenceForRole(currentWho);
-      currentWho = null; editingNoteKey = null; editingBucketKey = null;
+      currentWho = null; editingNoteKey = null; replyingNoteKey = null; editingBucketKey = null;
       if (reflexTimer) { clearTimeout(reflexTimer); reflexTimer = null; }
       reflexState = "idle";
       setReflexUI("", "Tap to Start", "Wait until it turns green, then tap fast!");

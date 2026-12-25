@@ -291,6 +291,206 @@
     .status-custom-row input { padding: 9px 12px; font-size: 0.84rem; border-radius: 12px; }
     .status-custom-row button { padding: 9px 14px; font-size: 0.82rem; border-radius: 12px; white-space: nowrap; }
 
+    /* Direct Messages (DM) */
+    .dm-card { padding: 0; overflow: hidden; }
+    .dm-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 16px; background: rgba(12,9,24,0.52); border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .dm-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .dm-avatar {
+      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; font-size: 1.05rem;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, rgba(168,85,247,0.26), rgba(236,72,153,0.26));
+      border: 1px solid rgba(216,180,254,0.38); position: relative;
+    }
+    .dm-avatar-dot {
+      position: absolute; right: 0; bottom: 0; width: 9px; height: 9px; border-radius: 50%;
+      background: #64748b; border: 2px solid #120f1f;
+    }
+    .dm-avatar-dot.is-online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dm-header-title-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .dm-header-name { font-size: 0.92rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dm-tag-pill {
+      font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 2px 7px; border-radius: 999px; color: #f9a8d4; background: rgba(236,72,153,0.14); border: 1px solid rgba(236,72,153,0.3);
+      flex-shrink: 0;
+    }
+    .dm-header-sub {
+      font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;
+      display: flex; align-items: center; gap: 5px; min-height: 15px;
+    }
+    .dm-typing-dots { display: inline-flex; gap: 3px; align-items: center; }
+    .dm-typing-dots i {
+      width: 4px; height: 4px; border-radius: 50%; background: #f9a8d4; display: inline-block;
+      animation: dmTypingBounce 1.1s infinite ease-in-out;
+    }
+    .dm-typing-dots i:nth-child(2) { animation-delay: 0.16s; }
+    .dm-typing-dots i:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes dmTypingBounce { 0%, 80%, 100% { transform: translateY(0); opacity: 0.4; } 40% { transform: translateY(-3px); opacity: 1; } }
+    .dm-header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .dm-hdr-btn {
+      width: 32px; height: 32px; border-radius: 10px; background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border); color: var(--text-main); font-size: 0.88rem;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .dm-hdr-btn:hover { background: rgba(168,85,247,0.2); border-color: var(--border-bright); }
+    .dm-body-wrap { display: block; }
+    .dm-card.is-collapsed .dm-body-wrap { display: none; }
+    .dm-card.is-collapsed #dm-collapse-btn { transform: rotate(-90deg); }
+    .dm-pinned-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 14px; background: rgba(168,85,247,0.13); border-bottom: 1px solid rgba(186,134,252,0.24);
+      font-size: 0.76rem; cursor: pointer;
+    }
+    .dm-pinned-bar.show { display: flex; }
+    .dm-pinned-inner { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+    .dm-pinned-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f3e8ff; }
+    .dm-x-btn {
+      background: transparent; color: var(--text-muted); font-size: 0.9rem; padding: 2px 6px;
+      border-radius: 6px; line-height: 1; flex-shrink: 0;
+    }
+    .dm-x-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .dm-messages-wrap { position: relative; }
+    .dm-messages {
+      height: 295px; overflow-y: auto; padding: 14px 12px 10px;
+      display: flex; flex-direction: column; gap: 3px; scroll-behavior: smooth;
+      background: radial-gradient(circle at 50% 0%, rgba(168,85,247,0.06), transparent 62%);
+    }
+    .dm-messages::-webkit-scrollbar { width: 5px; }
+    .dm-messages::-webkit-scrollbar-thumb { background: rgba(186,134,252,0.24); border-radius: 999px; }
+    .dm-empty {
+      margin: auto; text-align: center; color: var(--text-muted); font-size: 0.82rem;
+      line-height: 1.55; padding: 18px 12px;
+    }
+    .dm-empty-icon { font-size: 1.65rem; display: block; margin-bottom: 6px; opacity: 0.85; }
+    .dm-date-sep {
+      align-self: center; margin: 10px 0 4px; padding: 2px 10px; border-radius: 999px;
+      font-size: 0.65rem; font-weight: 600; color: #c4b5fd; letter-spacing: 0.04em;
+      background: rgba(168,85,247,0.12); border: 1px solid rgba(186,134,252,0.18);
+    }
+    .dm-row {
+      display: flex; flex-direction: column; align-items: flex-start; margin-top: 9px;
+      animation: fadeUp 0.2s ease;
+    }
+    .dm-row.is-grouped { margin-top: 2px; }
+    .dm-row.is-self { align-items: flex-end; }
+    .dm-sender { font-size: 0.68rem; font-weight: 600; color: var(--text-muted); margin: 0 8px 3px; }
+    .dm-row.from-Him .dm-sender { color: #7dd3fc; }
+    .dm-row.from-Her .dm-sender { color: #f9a8d4; }
+    .dm-row.is-grouped .dm-sender { display: none; }
+    .dm-bubble-wrap { max-width: 82%; display: flex; flex-direction: column; align-items: flex-start; }
+    .dm-row.is-self .dm-bubble-wrap { align-items: flex-end; }
+    .dm-bubble {
+      position: relative; padding: 9px 13px; border-radius: 16px 16px 16px 5px;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.09);
+      color: var(--text-main); font-size: 0.87rem; line-height: 1.44;
+      white-space: pre-wrap; overflow-wrap: anywhere; cursor: pointer;
+      transition: box-shadow 0.3s ease, border-color 0.25s ease;
+    }
+    .dm-row.from-Him:not(.is-self) .dm-bubble { border-left: 2.5px solid var(--cyan); }
+    .dm-row.from-Her:not(.is-self) .dm-bubble { border-left: 2.5px solid var(--pink); }
+    .dm-row.is-self .dm-bubble {
+      border-radius: 16px 16px 5px 16px; border-color: rgba(236,72,153,0.34);
+      background: linear-gradient(135deg, rgba(168,85,247,0.42), rgba(236,72,153,0.36)); color: #fff;
+    }
+    .dm-row.is-self.from-Him .dm-bubble {
+      border-color: rgba(56,189,248,0.38);
+      background: linear-gradient(135deg, rgba(14,116,144,0.48), rgba(126,34,206,0.45));
+    }
+    .dm-bubble.is-vibe {
+      text-align: center; font-weight: 600; font-size: 0.84rem;
+      background: linear-gradient(135deg, rgba(236,72,153,0.22), rgba(168,85,247,0.24));
+      border: 1px dashed rgba(249,168,212,0.5); color: #fce7f3;
+    }
+    .dm-bubble.is-secret .dm-msg-text {
+      filter: blur(6px); user-select: none; transition: filter 0.3s ease;
+    }
+    .dm-bubble.is-secret.is-revealed .dm-msg-text { filter: none; user-select: text; }
+    .dm-secret-tag {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 0.65rem; font-weight: 700;
+      color: #fbcfe8; margin-bottom: 4px; opacity: 0.9;
+    }
+    .dm-row.is-flash .dm-bubble {
+      border-color: var(--border-bright);
+      box-shadow: 0 0 0 2px rgba(236,72,153,0.45), 0 0 22px rgba(168,85,247,0.45);
+    }
+    .dm-quote {
+      font-size: 0.72rem; padding: 4px 8px; margin-bottom: 5px; border-radius: 7px;
+      border-left: 2px solid rgba(255,255,255,0.65); background: rgba(8,6,18,0.36); color: rgba(244,240,255,0.88);
+    }
+    .dm-quote-author { display: block; font-size: 0.65rem; font-weight: 700; color: #e9d5ff; }
+    .dm-quote-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .dm-meta {
+      display: flex; align-items: center; gap: 5px; font-size: 0.63rem; color: var(--text-muted); margin: 2px 6px 0;
+    }
+    .dm-seen-tick { color: #7dd3fc; font-weight: 700; }
+    .dm-reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .dm-react-pill {
+      display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px;
+      font-size: 0.68rem; color: var(--text-main); background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+    }
+    .dm-react-pill.is-mine { background: rgba(236,72,153,0.22); border-color: rgba(236,72,153,0.55); color: #fce7f3; }
+    .dm-actions {
+      display: none; align-items: center; flex-wrap: wrap; gap: 2px; margin-top: 4px; padding: 4px 6px;
+      border-radius: 12px; background: rgba(14,10,26,0.96); border: 1px solid var(--border);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.48);
+    }
+    .dm-row.is-active .dm-actions { display: flex; }
+    .dm-act-btn {
+      background: transparent; color: var(--text-main); font-size: 0.72rem; font-weight: 600;
+      padding: 4px 7px; border-radius: 8px;
+    }
+    .dm-act-btn:hover { background: rgba(168,85,247,0.22); }
+    .dm-act-btn.danger { color: #fda4af; }
+    .dm-scroll-pill {
+      display: none; position: absolute; right: 12px; bottom: 10px; z-index: 4;
+      padding: 5px 11px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; color: #fff;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+    .dm-scroll-pill.show { display: inline-flex; align-items: center; gap: 4px; }
+    .dm-reply-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 14px; font-size: 0.74rem; color: var(--text-muted);
+      background: rgba(255,255,255,0.04); border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .dm-reply-bar.show { display: flex; }
+    .dm-reply-bar-main { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dm-reply-bar-main strong { color: #f5d0fe; margin-right: 4px; }
+    .dm-chips {
+      display: flex; gap: 6px; overflow-x: auto; padding: 9px 12px 2px;
+      border-top: 1px solid rgba(255,255,255,0.07); scrollbar-width: none;
+    }
+    .dm-chips::-webkit-scrollbar { display: none; }
+    .dm-chip {
+      white-space: nowrap; flex-shrink: 0; font-size: 0.72rem; font-weight: 500; padding: 5px 10px;
+      border-radius: 999px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .dm-chip:hover { background: rgba(168,85,247,0.22); border-color: var(--purple); color: #f3e8ff; }
+    .dm-composer { display: flex; align-items: center; gap: 7px; padding: 8px 12px 10px; }
+    .dm-secret-btn {
+      width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--text-muted); font-size: 0.92rem;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .dm-secret-btn.is-on {
+      background: rgba(236,72,153,0.22); border-color: var(--border-bright); color: #fce7f3;
+      box-shadow: 0 0 12px rgba(236,72,153,0.3);
+    }
+    .dm-input { padding: 10px 14px; border-radius: 999px; font-size: 0.85rem; }
+    .dm-send-btn {
+      width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; color: #fff; font-size: 0.96rem;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 18px rgba(168,85,247,0.32);
+    }
+    .dm-composer-hint {
+      display: none; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 0 14px 10px; font-size: 0.67rem; color: #f9a8d4;
+    }
+    .dm-composer-hint.show { display: flex; }
+
     .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
     .quick-card { background: rgba(18,15,31,0.72); border: 1px solid var(--border); border-radius: 16px; padding: 13px 14px; text-align: left; color: var(--text-main); display: flex; flex-direction: column; gap: 4px; }
     .quick-card:hover { border-color: var(--border-bright); }
@@ -458,6 +658,8 @@
       .q-admin-form, .cd-form-row2 { flex-wrap: wrap; }
       .header-left h1 { font-size: 1.42rem; }
       .love-card { padding: 26px 18px 22px; }
+      .dm-messages { height: 270px; }
+      .dm-bubble-wrap { max-width: 88%; }
     }
   </style>
 </head>
@@ -602,6 +804,73 @@
             <button type="submit" class="btn-primary">Update</button>
           </form>
         </section>
+
+        <!-- Direct Messages (DM) -->
+        <section id="dm-card" class="glass card-block dm-card" aria-label="Direct Messages">
+          <div class="dm-header">
+            <div class="dm-header-left">
+              <div class="dm-avatar">
+                <span id="dm-header-avatar">🩷</span>
+                <span id="dm-header-dot" class="dm-avatar-dot"></span>
+              </div>
+              <div style="min-width:0;">
+                <div class="dm-header-title-row">
+                  <span id="dm-header-name" class="dm-header-name">Bwaldorf</span>
+                  <span class="dm-tag-pill">DM</span>
+                </div>
+                <div id="dm-header-sub" class="dm-header-sub">Offline</div>
+              </div>
+            </div>
+            <div class="dm-header-actions">
+              <button type="button" id="dm-vibe-btn" class="dm-hdr-btn" title="Send a quick vibe pulse" aria-label="Send vibe pulse">✨</button>
+              <button type="button" id="dm-collapse-btn" class="dm-hdr-btn" title="Minimize / Expand DM" aria-label="Minimize or expand DM">▾</button>
+            </div>
+          </div>
+
+          <div id="dm-body-wrap" class="dm-body-wrap">
+            <div id="dm-pinned-bar" class="dm-pinned-bar" role="button" tabindex="0">
+              <div class="dm-pinned-inner">
+                <span aria-hidden="true">📌</span>
+                <span id="dm-pinned-text" class="dm-pinned-text"></span>
+              </div>
+              <button type="button" id="dm-unpin-btn" class="dm-x-btn" aria-label="Unpin message">✕</button>
+            </div>
+
+            <div class="dm-messages-wrap">
+              <div id="dm-messages" class="dm-messages">
+                <div class="dm-empty"><span class="dm-empty-icon">💬</span>Belum ada pesan di sini. Kirim sapaan pertamamu atau ketuk chip cepat di bawah!</div>
+              </div>
+              <button type="button" id="dm-scroll-pill" class="dm-scroll-pill">↓ Pesan baru</button>
+            </div>
+
+            <div id="dm-reply-bar" class="dm-reply-bar">
+              <div class="dm-reply-bar-main">
+                <strong id="dm-reply-bar-label">Replying:</strong>
+                <span id="dm-reply-bar-text"></span>
+              </div>
+              <button type="button" id="dm-reply-cancel-btn" class="dm-x-btn" aria-label="Cancel reply or edit">✕</button>
+            </div>
+
+            <div id="dm-chips" class="dm-chips">
+              <button type="button" class="dm-chip" data-dm-chip="Lagi ngapain? ✨">Lagi ngapain? ✨</button>
+              <button type="button" class="dm-chip" data-dm-chip="Udah makan belum? 🍜">Udah makan belum? 🍜</button>
+              <button type="button" class="dm-chip" data-dm-chip="Jangan lupa minum 💧">Jangan lupa minum 💧</button>
+              <button type="button" class="dm-chip" data-dm-chip="Semangat hari ini! 🌙">Semangat hari ini! 🌙</button>
+              <button type="button" class="dm-chip" data-dm-chip="Cek lagu baru deh 🎧">Cek lagu baru deh 🎧</button>
+            </div>
+
+            <form id="dm-form" class="dm-composer">
+              <button type="button" id="dm-secret-btn" class="dm-secret-btn" title="Mode pesan rahasia (buram sampai diketuk)" aria-label="Toggle secret message mode">🔓</button>
+              <input type="text" id="dm-input" class="dm-input" maxlength="400" placeholder="Tulis DM singkat..." autocomplete="off" />
+              <button type="submit" id="dm-send-btn" class="dm-send-btn" aria-label="Send message">➤</button>
+            </form>
+            <div id="dm-composer-hint" class="dm-composer-hint">
+              <span id="dm-hint-text"></span>
+              <span id="dm-char-count"></span>
+            </div>
+          </div>
+        </section>
+
         <div class="quick-grid">
           <button type="button" class="quick-card" data-jump="days-panel"><div class="quick-card-top"><span>📖</span></div><div class="quick-card-title">Tell Ur Days</div><div class="quick-card-sub">Stories, moods & likes</div></button>
           <button type="button" class="quick-card" data-jump="games-panel"><div class="quick-card-top"><span>🎮</span><span id="home-invite-badge" class="quick-badge" style="display:none;">Invite!</span></div><div class="quick-card-title">Mini Games</div><div class="quick-card-sub">Solo & invite multiplayer</div></button>
@@ -755,7 +1024,6 @@
       <footer class="aesthetic-ribbon">under the same night sky · 05.09.26</footer>
     </main>
   </div>
-  <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
@@ -785,6 +1053,15 @@
     const SPECIAL_DATE = new Date(2026, 8, 5);
     const BROWSER_ALERTS_KEY = "our_space_browser_alerts_v1";
     const CHIME_KEY = "our_space_chime_v1";
+
+    const DM_REACTIONS = ["❤️", "😂", "👍", "✨", "🥹"];
+    const DM_VIBES = [
+      "✨ Ping! Lagi kepikiran nih",
+      "🌙 Semoga harimu tenang & seru",
+      "☕ Waktunya istirahat bentar",
+      "⭐ Semangat terus hari ini!",
+      "🎵 Vibe check!"
+    ];
 
     const NO_LABELS = ["Wait… no? 🥺", "Nope! 🏃", "Nuh-uh 🙈", "Error 404 🚫", "Still trying? 😭", "Can't click me", "nice try 😝", "locked out 🔒"];
     const NO_REACTIONS = [
@@ -826,7 +1103,11 @@
       rps: { status: "idle", invitedBy: null, round: 1, moves: { Him: "", Her: "" }, lastResult: null, scores: { Him: 0, Her: 0, draw: 0 } },
       soloScores: { memory: {}, reflex: {} },
       countdowns: [],
-      doodles: []
+      doodles: [],
+      dmMessages: [],
+      dmPinned: null,
+      dmTyping: { Him: 0, Her: 0 },
+      dmSeen: { Him: 0, Her: 0 }
     };
 
     let currentWho = null;
@@ -842,6 +1123,18 @@
     let hasLoadedInitialNotifs = false;
     const knownNotifKeys = new Set();
     let audioCtx = null;
+
+    // DM UI state
+    let dmReplyDraft = null;
+    let dmEditingKey = null;
+    let dmActiveKey = null;
+    let dmSecretMode = false;
+    let dmHasLoadedInitial = false;
+    let dmLastMsgCount = 0;
+    let dmTypingTimeout = null;
+    let dmLastTypingPush = 0;
+    let dmVibeCooldown = 0;
+    const dmRevealedKeys = new Set();
 
     const todayNow = new Date();
     let calYear = todayNow.getFullYear();
@@ -871,6 +1164,20 @@
     const hamburgerDot = getEl("hamburger-dot");
     const drawerGamesBadge = getEl("drawer-games-badge");
     const homeInviteBadge = getEl("home-invite-badge");
+
+    const dmCard = getEl("dm-card");
+    const dmMessagesEl = getEl("dm-messages");
+    const dmScrollPill = getEl("dm-scroll-pill");
+    const dmPinnedBar = getEl("dm-pinned-bar");
+    const dmPinnedText = getEl("dm-pinned-text");
+    const dmReplyBar = getEl("dm-reply-bar");
+    const dmReplyBarLabel = getEl("dm-reply-bar-label");
+    const dmReplyBarText = getEl("dm-reply-bar-text");
+    const dmSecretBtn = getEl("dm-secret-btn");
+    const dmInput = getEl("dm-input");
+    const dmComposerHint = getEl("dm-composer-hint");
+    const dmHintText = getEl("dm-hint-text");
+    const dmCharCount = getEl("dm-char-count");
 
     const loveModalOverlay = getEl("love-modal-overlay");
     const loveCard = getEl("love-card");
@@ -931,6 +1238,24 @@
     function formatShortTime(ts) {
       if (!ts) return "";
       return new Date(ts).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+    function formatDmTime(ts) {
+      if (!ts) return "";
+      return new Date(ts).toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).replace(".", ":");
+    }
+    function formatDmDateLabel(ts) {
+      const todayKey = toLocalDateKey(Date.now());
+      const yest = new Date();
+      yest.setDate(yest.getDate() - 1);
+      const yestKey = toLocalDateKey(yest.getTime());
+      const msgKey = toLocalDateKey(ts);
+      if (msgKey === todayKey) return "Hari ini";
+      if (msgKey === yestKey) return "Kemarin";
+      return new Date(ts).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
     }
     function formatLastSeen(ts) {
       if (!ts) return "No update yet";
@@ -1001,6 +1326,10 @@
       document.querySelectorAll(".drawer-item").forEach((b) => b.classList.toggle("active", b.dataset.nav === panelId));
       getEl("main-heading").textContent = panelId === "home-panel" ? `${getDisplayName(currentWho)}'s Space` : PANEL_TITLES[panelId];
       closeDrawer();
+      if (panelId === "home-panel") {
+        renderDmHeader();
+        markDmSeen();
+      }
       if (panelId === "calendar-panel") renderMoodCalendar();
       if (panelId === "doodle-panel") renderDoodleGallery();
       if (panelId === "settings-panel") renderSettingsPanel();
@@ -1113,6 +1442,8 @@
       if (n.type === "question") return "💌";
       if (n.type === "doodle") return "🎨";
       if (n.type === "reply") return "💬";
+      if (n.type === "dm") return "✉️";
+      if (n.type === "dm_vibe") return "✨";
       if (n.type === "game_invite" || n.type === "game_accept") return "🎮";
       return "♥";
     }
@@ -1131,6 +1462,14 @@
         const preview = n.preview ? `: "${n.preview}${n.preview.length >= 48 ? "…" : ""}"` : "";
         return `${sender} replied to a story${preview}`;
       }
+      if (n.type === "dm") {
+        if (n.secret) return `${sender} sent a secret DM 🔒`;
+        const preview = n.preview ? `: "${n.preview}${n.preview.length >= 48 ? "…" : ""}"` : "";
+        return `${sender} sent a DM${preview}`;
+      }
+      if (n.type === "dm_vibe") {
+        return `${sender} sent a vibe pulse: ${n.preview || "✨"}`;
+      }
       if (n.type === "game_invite") return `${sender} invited you to play ${n.game === "rps" ? "Gunting-Batu-Kertas" : "Tic-Tac-Toe"}!`;
       if (n.type === "game_accept") return `${sender} accepted your ${n.game === "rps" ? "Gunting-Batu-Kertas" : "Tic-Tac-Toe"} invite!`;
       const preview = n.preview ? ` · "${n.preview}${n.preview.length >= 48 ? "…" : ""}"` : "";
@@ -1144,13 +1483,15 @@
           question: "💌 Answered!",
           doodle: "🎨 New Sketch!",
           reply: "💬 Story Reply",
+          dm: "✉️ New DM",
+          dm_vibe: "✨ Vibe Pulse!",
           game_invite: "🎮 Game Invite!",
           game_accept: "🎮 Match Started!",
           like: "♥ New Like"
         };
         const sys = new Notification(titles[n.type] || "Our Space", {
           body: formatNotifMessage(n),
-          tag: `our-space-${n.type}-${n.doodleKey || n.game || n.noteKey || n._key}`
+          tag: `our-space-${n.type}-${n.dmKey || n.doodleKey || n.game || n.noteKey || n._key}`
         });
         sys.onclick = () => { window.focus(); openNotificationTarget(n); sys.close(); };
       } catch {}
@@ -1159,6 +1500,28 @@
       if (!n) return;
       if (n._key && !n.read) db.ref(`notifications/${n._key}/read`).set(true);
       notifPanel.classList.remove("open");
+      if (n.type === "dm" || n.type === "dm_vibe") {
+        switchPanel("home-panel");
+        dmCard.classList.remove("is-collapsed");
+        setTimeout(() => {
+          let matched = false;
+          if (n.dmKey) {
+            const rows = dmMessagesEl.querySelectorAll("[data-dm-key]");
+            for (const row of rows) {
+              if (row.dataset.dmKey === n.dmKey) {
+                matched = true;
+                row.scrollIntoView({ behavior: "smooth", block: "center" });
+                row.classList.add("is-flash");
+                setTimeout(() => row.classList.remove("is-flash"), 1900);
+                break;
+              }
+            }
+          }
+          if (!matched) dmCard.scrollIntoView({ behavior: "smooth", block: "center" });
+          markDmSeen();
+        }, 90);
+        return;
+      }
       if (n.type === "doodle") {
         switchPanel("doodle-panel");
         if (n.doodleKey) {
@@ -1209,6 +1572,7 @@
         (payload.type !== "reply" || (n.noteKey === payload.noteKey && n.preview === payload.preview)) &&
         (payload.type !== "doodle" || n.doodleKey === payload.doodleKey) &&
         (payload.type !== "game_invite" || n.game === payload.game) &&
+        ((payload.type !== "dm" && payload.type !== "dm_vibe") || n.dmKey === payload.dmKey) &&
         (now - (Number(n.timestamp) || 0)) < win
       );
       if (isDup) return;
@@ -1233,7 +1597,7 @@
       notifMarkAllBtn.disabled = unread === 0;
       notifList.innerHTML = "";
       if (!mine.length) {
-        notifList.innerHTML = `<div class="notif-empty">No notifications yet. Likes, replies, sketches, miss pings & game invites show up here.</div>`;
+        notifList.innerHTML = `<div class="notif-empty">No notifications yet. DMs, likes, replies, sketches, miss pings & game invites show up here.</div>`;
         return;
       }
       mine.forEach((n) => {
@@ -1268,6 +1632,9 @@
       getEl("main-heading").textContent = activePanel === "home-panel" ? `${myName}'s Space` : (PANEL_TITLES[activePanel] || "Our Space");
 
       renderNotifications();
+      renderDmHeader();
+      renderDmPinned();
+      renderDmMessages(false);
       renderJournalFeed(false);
       renderMissPing();
       renderBucketList(false);
@@ -1307,8 +1674,19 @@
       if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
       if (role) setPresenceState(role, false);
     }
-    document.addEventListener("visibilitychange", () => { if (currentWho) setPresenceState(currentWho, document.visibilityState !== "hidden"); });
-    window.addEventListener("beforeunload", () => { if (currentWho) setPresenceState(currentWho, false); });
+    document.addEventListener("visibilitychange", () => {
+      if (currentWho) {
+        const visible = document.visibilityState !== "hidden";
+        setPresenceState(currentWho, visible);
+        if (visible) markDmSeen();
+      }
+    });
+    window.addEventListener("beforeunload", () => {
+      if (currentWho) {
+        setPresenceState(currentWho, false);
+        setDmTyping(currentWho, false);
+      }
+    });
 
     function renderPresencePill(el, online) {
       el.classList.toggle("is-online", online);
@@ -1325,6 +1703,7 @@
       getEl("him-status-time").textContent = himOn ? "Active right now" : formatLastSeen(him.lastSeen || him.updatedAt);
       getEl("her-status-text").textContent = her.text;
       getEl("her-status-time").textContent = herOn ? "Active right now" : formatLastSeen(her.lastSeen || her.updatedAt);
+      renderDmHeader();
     }
     function publishLiveStatus(text) {
       const clean = text.trim();
@@ -1347,6 +1726,496 @@
       publishLiveStatus(val);
       getEl("status-custom-input").value = "";
     });
+
+    // Direct Messages (DM)
+    function isDmNearBottom() {
+      return (dmMessagesEl.scrollHeight - dmMessagesEl.scrollTop - dmMessagesEl.clientHeight) < 95;
+    }
+    function scrollDmToBottom(smooth = false) {
+      if (smooth) dmMessagesEl.scrollTo({ top: dmMessagesEl.scrollHeight, behavior: "smooth" });
+      else dmMessagesEl.scrollTop = dmMessagesEl.scrollHeight;
+      dmScrollPill.classList.remove("show");
+    }
+    function syncDmSecretUI() {
+      dmSecretBtn.classList.toggle("is-on", dmSecretMode);
+      dmSecretBtn.textContent = dmSecretMode ? "🔒" : "🔓";
+      renderDmComposerHint();
+    }
+    function renderDmComposerHint() {
+      const len = dmInput.value.length;
+      let hint = "";
+      if (dmEditingKey) hint = "Mode edit pesan aktif · tekan Esc untuk batal";
+      else if (dmSecretMode) hint = "Mode rahasia aktif — teks buram sampai diketuk";
+      const showCount = len >= 250 || Boolean(hint);
+      dmComposerHint.classList.toggle("show", Boolean(hint) || showCount);
+      dmHintText.textContent = hint;
+      dmCharCount.textContent = len > 0 ? `${len}/400` : "";
+    }
+    function clearDmComposerMode() {
+      dmReplyDraft = null;
+      dmEditingKey = null;
+      dmReplyBar.classList.remove("show");
+      renderDmComposerHint();
+    }
+    function setDmTyping(role, isTyping) {
+      if (!role) return;
+      const ref = db.ref(`dm/typing/${role}`);
+      if (isTyping) {
+        dmLastTypingPush = Date.now();
+        ref.set({ typing: true, updatedAt: dmLastTypingPush });
+        ref.onDisconnect().remove();
+      } else {
+        if (dmTypingTimeout) { clearTimeout(dmTypingTimeout); dmTypingTimeout = null; }
+        dmLastTypingPush = 0;
+        ref.remove();
+      }
+    }
+    function markDmSeen() {
+      if (!currentWho || activePanel !== "home-panel" || dmCard.classList.contains("is-collapsed") || document.visibilityState === "hidden") return;
+      if (!isDmNearBottom()) return;
+      const partner = getPartnerRole(currentWho);
+      let latestPartnerTs = 0;
+      state.dmMessages.forEach((m) => {
+        if (m && m.from === partner && (Number(m.timestamp) || 0) > latestPartnerTs) {
+          latestPartnerTs = Number(m.timestamp) || 0;
+        }
+      });
+      if (latestPartnerTs > (Number(state.dmSeen[currentWho]) || 0)) {
+        db.ref(`dm/seen/${currentWho}`).set(latestPartnerTs);
+      }
+    }
+    function renderDmHeader() {
+      const me = currentWho || "Him";
+      const partner = getPartnerRole(me);
+      const partnerInfo = state.liveStatus[partner] || {};
+      const now = Date.now();
+      const online = Boolean(partnerInfo.online) && (!partnerInfo.lastSeen || (now - partnerInfo.lastSeen) < 65000);
+      const typingTs = Number(state.dmTyping[partner]) || 0;
+      const isPartnerTyping = typingTs > 0 && (now - typingTs) < 6500;
+
+      getEl("dm-header-avatar").textContent = partner === "Her" ? "🩷" : "🌙";
+      getEl("dm-header-name").textContent = getDisplayName(partner);
+      getEl("dm-header-dot").classList.toggle("is-online", online);
+      dmInput.placeholder = dmEditingKey ? "Edit pesanmu..." : `Tulis DM ke ${getDisplayName(partner)}...`;
+
+      const subEl = getEl("dm-header-sub");
+      subEl.textContent = "";
+      if (isPartnerTyping) {
+        const lbl = document.createElement("span");
+        lbl.textContent = "Sedang mengetik";
+        const dots = document.createElement("span");
+        dots.className = "dm-typing-dots";
+        dots.innerHTML = "<i></i><i></i><i></i>";
+        subEl.append(lbl, dots);
+      } else if (online) {
+        subEl.textContent = "Online · siap ngobrol";
+      } else {
+        subEl.textContent = formatLastSeen(partnerInfo.lastSeen || partnerInfo.updatedAt);
+      }
+    }
+    setInterval(() => { if (currentWho) renderDmHeader(); }, 3000);
+
+    function renderDmPinned() {
+      const pin = state.dmPinned;
+      if (pin && pin.msgKey) {
+        const author = getDisplayName(pin.from || "Him");
+        const text = pin.secret ? "🔒 Pesan rahasia" : (pin.text || "");
+        dmPinnedText.textContent = `${author}: ${text}`;
+        dmPinnedBar.classList.add("show");
+      } else {
+        dmPinnedBar.classList.remove("show");
+      }
+    }
+    dmPinnedBar.addEventListener("click", (e) => {
+      if (e.target.closest("#dm-unpin-btn") || !state.dmPinned?.msgKey) return;
+      const rows = dmMessagesEl.querySelectorAll("[data-dm-key]");
+      for (const row of rows) {
+        if (row.dataset.dmKey === state.dmPinned.msgKey) {
+          row.scrollIntoView({ behavior: "smooth", block: "center" });
+          row.classList.add("is-flash");
+          setTimeout(() => row.classList.remove("is-flash"), 1600);
+          return;
+        }
+      }
+    });
+    getEl("dm-unpin-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      db.ref("dm/pinned").remove();
+    });
+
+    getEl("dm-collapse-btn").addEventListener("click", () => {
+      const collapsed = dmCard.classList.toggle("is-collapsed");
+      if (!collapsed) {
+        scrollDmToBottom(false);
+        markDmSeen();
+      }
+    });
+    dmScrollPill.addEventListener("click", () => {
+      scrollDmToBottom(true);
+      markDmSeen();
+    });
+    dmMessagesEl.addEventListener("scroll", () => {
+      if (isDmNearBottom()) {
+        dmScrollPill.classList.remove("show");
+        markDmSeen();
+      }
+    });
+    dmMessagesEl.addEventListener("click", () => {
+      if (!dmActiveKey) return;
+      dmActiveKey = null;
+      dmMessagesEl.querySelectorAll(".dm-row.is-active").forEach((r) => r.classList.remove("is-active"));
+    });
+
+    getEl("dm-vibe-btn").addEventListener("click", () => {
+      if (!currentWho) return;
+      const now = Date.now();
+      if (now - dmVibeCooldown < 2500) return;
+      dmVibeCooldown = now;
+      const text = DM_VIBES[Math.floor(Math.random() * DM_VIBES.length)];
+      const partner = getPartnerRole(currentWho);
+      const ref = db.ref("dm/messages").push();
+      ref.set({ from: currentWho, text, type: "vibe", secret: false, timestamp: now }).then(() => {
+        spawnHearts(6);
+        pushNotification({ type: "dm_vibe", from: currentWho, to: partner, dmKey: ref.key, preview: text });
+        scrollDmToBottom(true);
+      });
+    });
+
+    dmSecretBtn.addEventListener("click", () => {
+      dmSecretMode = !dmSecretMode;
+      syncDmSecretUI();
+      dmInput.focus();
+    });
+    getEl("dm-reply-cancel-btn").addEventListener("click", clearDmComposerMode);
+
+    document.querySelectorAll(".dm-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        dmInput.value = chip.dataset.dmChip || "";
+        renderDmComposerHint();
+        dmInput.focus();
+      });
+    });
+
+    dmInput.addEventListener("input", () => {
+      renderDmComposerHint();
+      if (!currentWho) return;
+      const hasText = dmInput.value.trim().length > 0;
+      if (hasText) {
+        if (Date.now() - dmLastTypingPush > 2000) setDmTyping(currentWho, true);
+        if (dmTypingTimeout) clearTimeout(dmTypingTimeout);
+        dmTypingTimeout = setTimeout(() => setDmTyping(currentWho, false), 3500);
+      } else {
+        setDmTyping(currentWho, false);
+      }
+    });
+    dmInput.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && (dmEditingKey || dmReplyDraft)) {
+        e.preventDefault();
+        clearDmComposerMode();
+      }
+    });
+
+    getEl("dm-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!currentWho) return;
+      const text = dmInput.value.trim();
+      if (!text) return;
+
+      setDmTyping(currentWho, false);
+      const partner = getPartnerRole(currentWho);
+
+      if (dmEditingKey) {
+        const keyToEdit = dmEditingKey;
+        const secretVal = dmSecretMode;
+        clearDmComposerMode();
+        dmSecretMode = false;
+        syncDmSecretUI();
+        dmInput.value = "";
+        renderDmComposerHint();
+        db.ref(`dm/messages/${keyToEdit}`).update({ text, secret: secretVal, editedAt: Date.now() })
+          .then(() => showToast("✎", "DM diperbarui!", { subtle: true, duration: 2000 }));
+        return;
+      }
+
+      const isSecret = dmSecretMode;
+      const payload = {
+        from: currentWho,
+        text,
+        secret: isSecret,
+        type: "text",
+        timestamp: Date.now()
+      };
+      if (dmReplyDraft) payload.replyTo = { ...dmReplyDraft };
+
+      const newRef = db.ref("dm/messages").push();
+      dmInput.value = "";
+      clearDmComposerMode();
+      dmSecretMode = false;
+      syncDmSecretUI();
+      newRef.set(payload).then(() => {
+        pushNotification({
+          type: "dm",
+          from: currentWho,
+          to: partner,
+          dmKey: newRef.key,
+          secret: isSecret,
+          preview: isSecret ? "" : text.slice(0, 48)
+        });
+        scrollDmToBottom(true);
+      });
+    });
+
+    function renderDmMessages(forceScroll = false) {
+      const me = currentWho || "Him";
+      const partner = getPartnerRole(me);
+      const partnerSeenTs = Number(state.dmSeen[partner]) || 0;
+      const wasNearBottom = isDmNearBottom();
+
+      dmMessagesEl.textContent = "";
+      const items = [...state.dmMessages]
+        .filter((m) => m && typeof m === "object" && m.text)
+        .sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0));
+
+      if (!items.length) {
+        const empty = document.createElement("div");
+        empty.className = "dm-empty";
+        const icon = document.createElement("span");
+        icon.className = "dm-empty-icon";
+        icon.textContent = "💬";
+        empty.appendChild(icon);
+        empty.appendChild(document.createTextNode("Belum ada pesan di sini. Kirim sapaan pertamamu atau ketuk chip cepat di bawah!"));
+        dmMessagesEl.appendChild(empty);
+        dmScrollPill.classList.remove("show");
+        return;
+      }
+
+      let prev = null;
+      let prevDateKey = "";
+
+      items.forEach((msg) => {
+        const ts = Number(msg.timestamp) || 0;
+        const msgDateKey = ts ? toLocalDateKey(ts) : "";
+        if (msgDateKey && msgDateKey !== prevDateKey) {
+          const sep = document.createElement("div");
+          sep.className = "dm-date-sep";
+          sep.textContent = formatDmDateLabel(ts);
+          dmMessagesEl.appendChild(sep);
+          prevDateKey = msgDateKey;
+          prev = null;
+        }
+
+        const role = msg.from === "Her" ? "Her" : "Him";
+        const isSelf = role === me;
+        const isVibe = msg.type === "vibe";
+        const isGrouped = Boolean(
+          prev &&
+          prev.from === role &&
+          prev.type !== "vibe" &&
+          !isVibe &&
+          Math.abs(ts - (Number(prev.timestamp) || 0)) < 180000
+        );
+
+        const row = document.createElement("div");
+        row.className = `dm-row from-${role}${isSelf ? " is-self" : ""}${isGrouped ? " is-grouped" : ""}${dmActiveKey === msg._key ? " is-active" : ""}`;
+        if (msg._key) row.dataset.dmKey = msg._key;
+
+        const senderEl = document.createElement("div");
+        senderEl.className = "dm-sender";
+        senderEl.textContent = getDisplayName(role);
+
+        const wrap = document.createElement("div");
+        wrap.className = "dm-bubble-wrap";
+
+        const isSecret = Boolean(msg.secret);
+        const isRevealed = isSecret && dmRevealedKeys.has(msg._key);
+
+        const bubble = document.createElement("div");
+        bubble.className = `dm-bubble${isVibe ? " is-vibe" : ""}${isSecret ? " is-secret" : ""}${isRevealed ? " is-revealed" : ""}`;
+
+        if (isSecret) {
+          const sTag = document.createElement("div");
+          sTag.className = "dm-secret-tag";
+          sTag.textContent = isRevealed ? "🔓 Pesan rahasia" : "🔒 Ketuk untuk buka";
+          bubble.appendChild(sTag);
+        }
+
+        if (msg.replyTo && msg.replyTo.key) {
+          const quote = document.createElement("div");
+          quote.className = "dm-quote";
+          const qAuth = document.createElement("span");
+          qAuth.className = "dm-quote-author";
+          qAuth.textContent = getDisplayName(msg.replyTo.from || "Him");
+          const qText = document.createElement("span");
+          qText.className = "dm-quote-text";
+          qText.textContent = msg.replyTo.secret ? "🔒 Pesan rahasia" : (msg.replyTo.preview || "");
+          quote.append(qAuth, qText);
+          bubble.appendChild(quote);
+        }
+
+        const txt = document.createElement("span");
+        txt.className = "dm-msg-text";
+        txt.textContent = msg.text;
+        bubble.appendChild(txt);
+
+        bubble.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (isSecret && !dmRevealedKeys.has(msg._key)) {
+            dmRevealedKeys.add(msg._key);
+            bubble.classList.add("is-revealed");
+            const sTag = bubble.querySelector(".dm-secret-tag");
+            if (sTag) sTag.textContent = "🔓 Pesan rahasia";
+            return;
+          }
+          const same = dmActiveKey === msg._key;
+          dmMessagesEl.querySelectorAll(".dm-row.is-active").forEach((r) => r.classList.remove("is-active"));
+          dmActiveKey = same ? null : msg._key;
+          if (dmActiveKey) row.classList.add("is-active");
+        });
+
+        const meta = document.createElement("div");
+        meta.className = "dm-meta";
+        const timeSpan = document.createElement("span");
+        timeSpan.textContent = `${formatDmTime(ts)}${msg.editedAt ? " · edited" : ""}`;
+        meta.appendChild(timeSpan);
+        if (isSelf) {
+          const tick = document.createElement("span");
+          const seen = ts > 0 && partnerSeenTs >= ts;
+          tick.textContent = seen ? "✓✓" : "✓";
+          if (seen) tick.className = "dm-seen-tick";
+          meta.appendChild(tick);
+        }
+
+        wrap.append(bubble, meta);
+
+        // Reactions bar
+        if (msg.reactions && typeof msg.reactions === "object") {
+          const reactBar = document.createElement("div");
+          reactBar.className = "dm-reactions";
+          Object.entries(msg.reactions).forEach(([emoji, whoObj]) => {
+            if (!whoObj || typeof whoObj !== "object") return;
+            const voters = Object.keys(whoObj).filter((k) => whoObj[k]);
+            if (!voters.length) return;
+            const pill = document.createElement("button");
+            pill.type = "button";
+            pill.className = `dm-react-pill${whoObj[me] ? " is-mine" : ""}`;
+            pill.textContent = `${emoji} ${voters.length}`;
+            pill.addEventListener("click", (e) => {
+              e.stopPropagation();
+              if (!currentWho || !msg._key) return;
+              const rRef = db.ref(`dm/messages/${msg._key}/reactions/${emoji}/${currentWho}`);
+              if (whoObj[currentWho]) rRef.remove();
+              else rRef.set(true);
+            });
+            reactBar.appendChild(pill);
+          });
+          if (reactBar.children.length > 0) wrap.appendChild(reactBar);
+        }
+
+        // Action toolbar
+        const actions = document.createElement("div");
+        actions.className = "dm-actions";
+        actions.addEventListener("click", (e) => e.stopPropagation());
+
+        DM_REACTIONS.forEach((emoji) => {
+          const rb = document.createElement("button");
+          rb.type = "button";
+          rb.className = "dm-act-btn";
+          rb.textContent = emoji;
+          rb.addEventListener("click", () => {
+            if (!currentWho || !msg._key) return;
+            const rRef = db.ref(`dm/messages/${msg._key}/reactions/${emoji}/${currentWho}`);
+            if (msg.reactions?.[emoji]?.[currentWho]) rRef.remove();
+            else rRef.set(true);
+            dmActiveKey = null;
+            row.classList.remove("is-active");
+          });
+          actions.appendChild(rb);
+        });
+
+        const replyBtn = document.createElement("button");
+        replyBtn.type = "button";
+        replyBtn.className = "dm-act-btn";
+        replyBtn.textContent = "Balas";
+        replyBtn.addEventListener("click", () => {
+          dmEditingKey = null;
+          dmReplyDraft = { key: msg._key, from: role, preview: (msg.text || "").slice(0, 100), secret: isSecret };
+          dmReplyBarLabel.textContent = `Balas ${getDisplayName(role)}:`;
+          dmReplyBarText.textContent = isSecret ? "🔒 Pesan rahasia" : dmReplyDraft.preview;
+          dmReplyBar.classList.add("show");
+          dmActiveKey = null;
+          row.classList.remove("is-active");
+          renderDmComposerHint();
+          dmInput.focus();
+        });
+        actions.appendChild(replyBtn);
+
+        const pinBtn = document.createElement("button");
+        pinBtn.type = "button";
+        pinBtn.className = "dm-act-btn";
+        pinBtn.textContent = "Pin";
+        pinBtn.addEventListener("click", () => {
+          db.ref("dm/pinned").set({
+            msgKey: msg._key,
+            from: role,
+            text: (msg.text || "").slice(0, 140),
+            secret: isSecret
+          });
+          dmActiveKey = null;
+          row.classList.remove("is-active");
+        });
+        actions.appendChild(pinBtn);
+
+        if (isSelf && !isVibe) {
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "dm-act-btn";
+          editBtn.textContent = "Edit";
+          editBtn.addEventListener("click", () => {
+            dmReplyDraft = null;
+            dmEditingKey = msg._key;
+            dmSecretMode = isSecret;
+            syncDmSecretUI();
+            dmReplyBarLabel.textContent = "Edit:";
+            dmReplyBarText.textContent = (msg.text || "").slice(0, 100);
+            dmReplyBar.classList.add("show");
+            dmInput.value = msg.text || "";
+            dmActiveKey = null;
+            row.classList.remove("is-active");
+            renderDmComposerHint();
+            dmInput.focus();
+          });
+          actions.appendChild(editBtn);
+        }
+
+        if (isSelf) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "dm-act-btn danger";
+          delBtn.textContent = "Hapus";
+          delBtn.addEventListener("click", () => {
+            if (!confirm("Hapus pesan ini?")) return;
+            if (dmEditingKey === msg._key) clearDmComposerMode();
+            db.ref(`dm/messages/${msg._key}`).remove();
+            if (state.dmPinned?.msgKey === msg._key) db.ref("dm/pinned").remove();
+            dmActiveKey = null;
+          });
+          actions.appendChild(delBtn);
+        }
+
+        wrap.appendChild(actions);
+        row.append(senderEl, wrap);
+        dmMessagesEl.appendChild(row);
+        prev = msg;
+      });
+
+      if (forceScroll || !dmHasLoadedInitial || wasNearBottom) {
+        scrollDmToBottom(false);
+      } else if (items.length > dmLastMsgCount) {
+        const newest = items[items.length - 1];
+        if (newest && newest.from !== me) dmScrollPill.classList.add("show");
+      }
+      dmLastMsgCount = items.length;
+    }
 
     // Journal & Story Replies
     document.querySelectorAll("#mood-pills .mood-chip").forEach((chip) => {
@@ -2094,6 +2963,10 @@
         loveReactionLine.textContent = "even Escape won't save you lol 🤭"; loveReactionLine.classList.add("is-visible");
       } else if (sideDrawer.classList.contains("open")) closeDrawer();
       else if (notifPanel.classList.contains("open")) notifPanel.classList.remove("open");
+      else if (dmActiveKey) {
+        dmActiveKey = null;
+        dmMessagesEl.querySelectorAll(".dm-row.is-active").forEach((r) => r.classList.remove("is-active"));
+      }
     });
 
     function checkAndShowSpecialQuestion() {
@@ -2191,6 +3064,33 @@
       state.doodles = Object.keys(val).map((k) => ({ ...val[k], _key: k }));
       if (activePanel === "doodle-panel") renderDoodleGallery();
     });
+    db.ref("dm/messages").limitToLast(100).on("value", (snap) => {
+      const val = snap.val() || {};
+      state.dmMessages = Object.keys(val).map((k) => ({ ...val[k], _key: k }));
+      renderDmMessages(!dmHasLoadedInitial);
+      dmHasLoadedInitial = true;
+      markDmSeen();
+    });
+    db.ref("dm/pinned").on("value", (snap) => {
+      state.dmPinned = snap.val() || null;
+      renderDmPinned();
+    });
+    db.ref("dm/typing").on("value", (snap) => {
+      const val = snap.val() || {};
+      state.dmTyping = {
+        Him: val.Him?.typing ? (Number(val.Him.updatedAt) || 0) : 0,
+        Her: val.Her?.typing ? (Number(val.Her.updatedAt) || 0) : 0
+      };
+      renderDmHeader();
+    });
+    db.ref("dm/seen").on("value", (snap) => {
+      const val = snap.val() || {};
+      state.dmSeen = {
+        Him: Number(val.Him) || 0,
+        Her: Number(val.Her) || 0
+      };
+      renderDmMessages(false);
+    });
     db.ref("notifications").limitToLast(60).on("value", (snap) => {
       const val = snap.val() || {};
       const items = Object.keys(val).map((k) => ({ ...val[k], _key: k }));
@@ -2221,6 +3121,7 @@
     });
     function showUnlocked(role) {
       currentWho = role; editingNoteKey = null; replyingNoteKey = null; editingBucketKey = null;
+      dmActiveKey = null; dmSecretMode = false; clearDmComposerMode(); syncDmSecretUI();
       notifPanel.classList.remove("open");
       state.notifications.forEach((n) => knownNotifKeys.add(n._key));
       document.body.classList.remove("role-Him", "role-Her");
@@ -2229,12 +3130,16 @@
       lockScreen.style.display = "none"; appSpace.style.display = "block";
       switchPanel("home-panel"); applyDynamicNames(); updateAlertButtons();
       renderPresenceAndStatus(); renderCountdowns(); renderDoodleGallery(); renderMoodCalendar();
+      renderDmHeader(); renderDmPinned(); renderDmMessages(true); markDmSeen();
       startPresenceForRole(role); setMusicState(true);
       if (role === "Her") checkAndShowSpecialQuestion(); else closeLoveModal();
     }
     function showLocked() {
+      setDmTyping(currentWho, false);
       stopPresenceForRole(currentWho);
       currentWho = null; editingNoteKey = null; replyingNoteKey = null; editingBucketKey = null;
+      dmActiveKey = null; dmSecretMode = false; dmRevealedKeys.clear(); clearDmComposerMode(); syncDmSecretUI();
+      dmInput.value = "";
       if (reflexTimer) { clearTimeout(reflexTimer); reflexTimer = null; }
       reflexState = "idle";
       setReflexUI("", "Tap to Start", "Wait until it turns green, then tap fast!");

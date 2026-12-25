@@ -116,6 +116,7 @@
     }
     .lock-sub { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 22px; }
     .lock-form { display: flex; flex-direction: column; gap: 12px; }
+    .lock-form input[type="email"] { text-align: center; }
     .password-wrap { position: relative; }
     .password-wrap input { padding-right: 44px; text-align: center; letter-spacing: 0.08em; }
     .toggle-pass-btn {
@@ -723,11 +724,12 @@
     <section id="lock-screen" class="glass lock-screen">
       <div class="lock-badge">HAIII</div>
       <h1 class="serif-title">THIS IS SECRET....</h1>
-      <p class="lock-sub">Enter your private passcode to open the space.</p>
+      <p class="lock-sub">Sign in with your private account to open the space.</p>
       <form id="lock-form" class="lock-form">
+        <input type="email" id="email-input" placeholder="Enter your email..." autocomplete="email" required />
         <div class="password-wrap">
-          <input type="password" id="password-input" placeholder="Enter your passcode..." autocomplete="current-password" required />
-          <button type="button" id="toggle-pass-btn" class="toggle-pass-btn" aria-label="Show or hide passcode">👁</button>
+          <input type="password" id="password-input" placeholder="Enter your password..." autocomplete="current-password" required />
+          <button type="button" id="toggle-pass-btn" class="toggle-pass-btn" aria-label="Show or hide password">👁</button>
         </div>
         <button type="submit" id="unlock-submit-btn" class="btn-primary">Unlock</button>
       </form>
@@ -1024,8 +1026,10 @@
       <footer class="aesthetic-ribbon">under the same night sky · 05.09.26</footer>
     </main>
   </div>
+  <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 
   <script>
     const firebaseConfig = {
@@ -1041,6 +1045,13 @@
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
+    const auth = firebase.auth();
+
+    // Ganti dengan UID lengkap dari Firebase Console -> Authentication -> Users
+    const ROLE_BY_UID = {
+      "UID_HIM": "JruEhoIMCTcukU1q8veuDNjq72H2",
+      "UID_HER": "KSZtsJzWJ8XwPXtHer0YcQDpJmq2"
+    };
 
     const PLAYLIST = [
       { id: "song1", title: "remembering", artist: "about you", src: "music/song1.mp3" },
@@ -1151,6 +1162,7 @@
     const lockScreen = getEl("lock-screen");
     const appSpace = getEl("app-space");
     const lockForm = getEl("lock-form");
+    const emailInput = getEl("email-input");
     const passwordInput = getEl("password-input");
     const togglePassBtn = getEl("toggle-pass-btn");
     const unlockSubmitBtn = getEl("unlock-submit-btn");
@@ -1498,7 +1510,7 @@
     }
     function openNotificationTarget(n) {
       if (!n) return;
-      if (n._key && !n.read) db.ref(`notifications/${n._key}/read`).set(true);
+      if (n._key && !n.read && auth.currentUser) db.ref(`notifications/${n._key}/read`).set(true);
       notifPanel.classList.remove("open");
       if (n.type === "dm" || n.type === "dm_vibe") {
         switchPanel("home-panel");
@@ -1564,7 +1576,7 @@
     }
     function pushNotification(payload) {
       const now = Date.now();
-      if (!payload || !payload.to || payload.from === payload.to) return;
+      if (!payload || !payload.to || payload.from === payload.to || !auth.currentUser) return;
       const win = payload.type === "like" ? 15000 : (payload.type === "game_invite" ? 5000 : 2000);
       const isDup = state.notifications.some((n) =>
         n.type === payload.type && n.from === payload.from && n.to === payload.to &&
@@ -1580,7 +1592,7 @@
     }
     notifToggleBtn.addEventListener("click", () => { notifPanel.classList.toggle("open"); updateAlertButtons(); });
     notifMarkAllBtn.addEventListener("click", () => {
-      if (!currentWho) return;
+      if (!currentWho || !auth.currentUser) return;
       const updates = {};
       state.notifications.forEach((n) => { if (n.to === currentWho && !n.read && n._key) updates[`${n._key}/read`] = true; });
       if (Object.keys(updates).length) db.ref("notifications").update(updates);
@@ -1657,32 +1669,32 @@
 
     // Presence & Live Status
     function setPresenceState(role, isOnline) {
-      if (!role) return;
-      db.ref(`liveStatus/${role}`).update({ online: Boolean(isOnline), lastSeen: Date.now() });
+      if (!role || !auth.currentUser) return;
+      db.ref(`liveStatus/${role}`).update({ online: Boolean(isOnline), lastSeen: Date.now() }).catch(() => {});
     }
     function startPresenceForRole(role) {
-      if (!role) return;
+      if (!role || !auth.currentUser) return;
       setPresenceState(role, true);
       db.ref(`liveStatus/${role}`).onDisconnect().update({ online: false, lastSeen: firebase.database.ServerValue.TIMESTAMP });
       if (heartbeatTimer) clearInterval(heartbeatTimer);
       heartbeatTimer = setInterval(() => {
-        if (currentWho && document.visibilityState !== "hidden") setPresenceState(currentWho, true);
+        if (currentWho && auth.currentUser && document.visibilityState !== "hidden") setPresenceState(currentWho, true);
         else renderPresenceAndStatus();
       }, 20000);
     }
     function stopPresenceForRole(role) {
       if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
-      if (role) setPresenceState(role, false);
+      if (role && auth.currentUser) setPresenceState(role, false);
     }
     document.addEventListener("visibilitychange", () => {
-      if (currentWho) {
+      if (currentWho && auth.currentUser) {
         const visible = document.visibilityState !== "hidden";
         setPresenceState(currentWho, visible);
         if (visible) markDmSeen();
       }
     });
     window.addEventListener("beforeunload", () => {
-      if (currentWho) {
+      if (currentWho && auth.currentUser) {
         setPresenceState(currentWho, false);
         setDmTyping(currentWho, false);
       }
@@ -1707,7 +1719,7 @@
     }
     function publishLiveStatus(text) {
       const clean = text.trim();
-      if (!clean || !currentWho) return;
+      if (!clean || !currentWho || !auth.currentUser) return;
       const now = Date.now();
       db.ref(`liveStatus/${currentWho}`).update({ text: clean, online: true, lastSeen: now, updatedAt: now });
     }
@@ -1758,20 +1770,20 @@
       renderDmComposerHint();
     }
     function setDmTyping(role, isTyping) {
-      if (!role) return;
+      if (!role || !auth.currentUser) return;
       const ref = db.ref(`dm/typing/${role}`);
       if (isTyping) {
         dmLastTypingPush = Date.now();
-        ref.set({ typing: true, updatedAt: dmLastTypingPush });
+        ref.set({ typing: true, updatedAt: dmLastTypingPush }).catch(() => {});
         ref.onDisconnect().remove();
       } else {
         if (dmTypingTimeout) { clearTimeout(dmTypingTimeout); dmTypingTimeout = null; }
         dmLastTypingPush = 0;
-        ref.remove();
+        ref.remove().catch(() => {});
       }
     }
     function markDmSeen() {
-      if (!currentWho || activePanel !== "home-panel" || dmCard.classList.contains("is-collapsed") || document.visibilityState === "hidden") return;
+      if (!currentWho || !auth.currentUser || activePanel !== "home-panel" || dmCard.classList.contains("is-collapsed") || document.visibilityState === "hidden") return;
       if (!isDmNearBottom()) return;
       const partner = getPartnerRole(currentWho);
       let latestPartnerTs = 0;
@@ -1781,7 +1793,7 @@
         }
       });
       if (latestPartnerTs > (Number(state.dmSeen[currentWho]) || 0)) {
-        db.ref(`dm/seen/${currentWho}`).set(latestPartnerTs);
+        db.ref(`dm/seen/${currentWho}`).set(latestPartnerTs).catch(() => {});
       }
     }
     function renderDmHeader() {
@@ -1840,6 +1852,7 @@
     });
     getEl("dm-unpin-btn").addEventListener("click", (e) => {
       e.stopPropagation();
+      if (!auth.currentUser) return;
       db.ref("dm/pinned").remove();
     });
 
@@ -1867,7 +1880,7 @@
     });
 
     getEl("dm-vibe-btn").addEventListener("click", () => {
-      if (!currentWho) return;
+      if (!currentWho || !auth.currentUser) return;
       const now = Date.now();
       if (now - dmVibeCooldown < 2500) return;
       dmVibeCooldown = now;
@@ -1898,7 +1911,7 @@
 
     dmInput.addEventListener("input", () => {
       renderDmComposerHint();
-      if (!currentWho) return;
+      if (!currentWho || !auth.currentUser) return;
       const hasText = dmInput.value.trim().length > 0;
       if (hasText) {
         if (Date.now() - dmLastTypingPush > 2000) setDmTyping(currentWho, true);
@@ -1917,7 +1930,7 @@
 
     getEl("dm-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      if (!currentWho) return;
+      if (!currentWho || !auth.currentUser) return;
       const text = dmInput.value.trim();
       if (!text) return;
 
@@ -2101,7 +2114,7 @@
             pill.textContent = `${emoji} ${voters.length}`;
             pill.addEventListener("click", (e) => {
               e.stopPropagation();
-              if (!currentWho || !msg._key) return;
+              if (!currentWho || !msg._key || !auth.currentUser) return;
               const rRef = db.ref(`dm/messages/${msg._key}/reactions/${emoji}/${currentWho}`);
               if (whoObj[currentWho]) rRef.remove();
               else rRef.set(true);
@@ -2122,7 +2135,7 @@
           rb.className = "dm-act-btn";
           rb.textContent = emoji;
           rb.addEventListener("click", () => {
-            if (!currentWho || !msg._key) return;
+            if (!currentWho || !msg._key || !auth.currentUser) return;
             const rRef = db.ref(`dm/messages/${msg._key}/reactions/${emoji}/${currentWho}`);
             if (msg.reactions?.[emoji]?.[currentWho]) rRef.remove();
             else rRef.set(true);
@@ -2154,6 +2167,7 @@
         pinBtn.className = "dm-act-btn";
         pinBtn.textContent = "Pin";
         pinBtn.addEventListener("click", () => {
+          if (!auth.currentUser) return;
           db.ref("dm/pinned").set({
             msgKey: msg._key,
             from: role,
@@ -2193,7 +2207,7 @@
           delBtn.className = "dm-act-btn danger";
           delBtn.textContent = "Hapus";
           delBtn.addEventListener("click", () => {
-            if (!confirm("Hapus pesan ini?")) return;
+            if (!auth.currentUser || !confirm("Hapus pesan ini?")) return;
             if (dmEditingKey === msg._key) clearDmComposerMode();
             db.ref(`dm/messages/${msg._key}`).remove();
             if (state.dmPinned?.msgKey === msg._key) db.ref("dm/pinned").remove();
@@ -2272,7 +2286,7 @@
           cancel.addEventListener("click", () => { editingNoteKey = null; renderJournalFeed(true); });
           const save = document.createElement("button"); save.type = "button"; save.className = "btn-primary"; save.textContent = "Save";
           const commit = () => {
-            const txt = ta.value.trim(); if (!txt) return;
+            const txt = ta.value.trim(); if (!txt || !auth.currentUser) return;
             editingNoteKey = null;
             db.ref(`notes/${item._key}`).update({ text: txt, mood: draftMood, editedAt: Date.now() })
               .then(() => showToast("✎", "Story updated!", { subtle: true, duration: 2000 }))
@@ -2312,7 +2326,7 @@
           const hb = document.createElement("button"); hb.type = "button";
           hb.className = `heart-btn ${likes > 0 ? "liked" : ""}`; hb.textContent = `♥ ${likes}`;
           hb.addEventListener("click", () => {
-            if (!item._key || !currentWho) return;
+            if (!item._key || !currentWho || !auth.currentUser) return;
             db.ref(`notes/${item._key}/likes`).transaction((c) => (Number(c) || 0) + 1);
             if (authorRole !== currentWho) {
               pushNotification({ type: "like", from: currentWho, to: authorRole, noteKey: item._key, preview: (item.text || "").slice(0, 48) });
@@ -2334,7 +2348,7 @@
               if (currentWho && repAuthor === currentWho && item._key && rep._key) {
                 const delRep = document.createElement("button"); delRep.type = "button"; delRep.className = "icon-edit-btn"; delRep.textContent = "✕"; delRep.title = "Delete reply";
                 delRep.addEventListener("click", () => {
-                  if (!confirm("Delete this reply?")) return;
+                  if (!auth.currentUser || !confirm("Delete this reply?")) return;
                   db.ref(`notes/${item._key}/replies/${rep._key}`).remove().then(() => renderJournalFeed(true));
                 });
                 rRight.appendChild(delRep);
@@ -2355,7 +2369,7 @@
               rf.addEventListener("submit", (e) => {
                 e.preventDefault();
                 const txt = rInp.value.trim();
-                if (!txt || !currentWho || !item._key) return;
+                if (!txt || !currentWho || !item._key || !auth.currentUser) return;
                 const notifyTo = authorRole !== currentWho ? authorRole : getPartnerRole(currentWho);
                 replyingNoteKey = null;
                 db.ref(`notes/${item._key}/replies`).push({ author: currentWho, text: txt, timestamp: Date.now() })
@@ -2380,7 +2394,7 @@
     getEl("journal-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const text = getEl("journal-input").value.trim();
-      if (!text || !currentWho) return;
+      if (!text || !currentWho || !auth.currentUser) return;
       db.ref("notes").push({ id: String(Date.now()), author: currentWho, mood: selectedMood, text, likes: 0, timestamp: Date.now() });
       getEl("journal-input").value = ""; selectedMood = "";
       document.querySelectorAll("#mood-pills .mood-chip").forEach((c) => c.classList.remove("selected"));
@@ -2395,7 +2409,7 @@
       }
     }
     getEl("miss-btn").addEventListener("click", () => {
-      if (!currentWho) return;
+      if (!currentWho || !auth.currentUser) return;
       spawnHearts(8);
       const partner = getPartnerRole(currentWho);
       db.ref("missPing").transaction((curr) => ({ by: currentWho, timestamp: Date.now(), total: (Number(curr?.total) || 0) + 1 }), (err, committed, snap) => {
@@ -2424,7 +2438,7 @@
           cn.addEventListener("click", () => { editingBucketKey = null; renderBucketList(true); });
           inp.addEventListener("keydown", (e) => { if (e.key === "Escape") { editingBucketKey = null; renderBucketList(true); } });
           ef.addEventListener("submit", (e) => {
-            e.preventDefault(); const txt = inp.value.trim(); if (!txt) return;
+            e.preventDefault(); const txt = inp.value.trim(); if (!txt || !auth.currentUser) return;
             editingBucketKey = null;
             db.ref(`bucketList/${item._key}`).update({ text: txt, editedAt: Date.now() }).finally(() => renderBucketList(true));
           });
@@ -2434,7 +2448,7 @@
           const main = document.createElement("div"); main.className = "bucket-row-main";
           const ts = document.createElement("span"); ts.className = "bucket-text"; ts.textContent = `${item.done ? "✅" : "🤍"} ${item.text}`;
           main.appendChild(ts);
-          main.addEventListener("click", () => { if (item._key) db.ref(`bucketList/${item._key}/done`).set(!item.done); });
+          main.addEventListener("click", () => { if (item._key && auth.currentUser) db.ref(`bucketList/${item._key}/done`).set(!item.done); });
           const right = document.createElement("div"); right.className = "bucket-row-right";
           const by = document.createElement("span"); by.className = "bucket-by"; by.textContent = getDisplayName(authorRole);
           right.appendChild(by);
@@ -2451,7 +2465,7 @@
     getEl("bucket-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const text = getEl("bucket-input").value.trim();
-      if (!text || !currentWho) return;
+      if (!text || !currentWho || !auth.currentUser) return;
       db.ref("bucketList").push({ id: String(Date.now()), text, by: currentWho, done: false, timestamp: Date.now() });
       getEl("bucket-input").value = "";
     });
@@ -2516,7 +2530,7 @@
         cell.textContent = ch;
         cell.disabled = !(g.status === "playing" && g.turn === currentWho && !ch);
         cell.addEventListener("click", () => {
-          if (!currentWho) return;
+          if (!currentWho || !auth.currentUser) return;
           db.ref("games/tictactoe").transaction((curr) => {
             if (!curr || curr.status !== "playing" || curr.turn !== currentWho) return curr;
             const cb = (typeof curr.board === "string" && curr.board.length === 9) ? curr.board : "---------";
@@ -2536,21 +2550,21 @@
       }
     }
     getEl("ttt-invite-btn").addEventListener("click", () => {
-      if (!currentWho) return;
+      if (!currentWho || !auth.currentUser) return;
       const partner = getPartnerRole(currentWho);
       db.ref("games/tictactoe").update({ status: "invited", invitedBy: currentWho, board: "---------", winner: null, winLine: "", updatedAt: Date.now() })
         .then(() => { pushNotification({ type: "game_invite", game: "tictactoe", from: currentWho, to: partner }); showToast("🎮", `Tic-Tac-Toe invite sent to ${getDisplayName(partner)}!`, { subtle: true, duration: 2400 }); });
     });
     getEl("ttt-accept-btn").addEventListener("click", () => {
-      if (!currentWho) return;
+      if (!currentWho || !auth.currentUser) return;
       const inviter = state.tictactoe.invitedBy || getPartnerRole(currentWho);
       db.ref("games/tictactoe").update({ status: "playing", xPlayer: inviter, oPlayer: currentWho, turn: inviter, board: "---------", winner: null, winLine: "", updatedAt: Date.now() })
         .then(() => pushNotification({ type: "game_accept", game: "tictactoe", from: currentWho, to: inviter }));
     });
-    getEl("ttt-decline-btn").addEventListener("click", () => db.ref("games/tictactoe").update({ status: "idle", invitedBy: null, updatedAt: Date.now() }));
-    getEl("ttt-leave-btn").addEventListener("click", () => db.ref("games/tictactoe").update({ status: "idle", invitedBy: null, board: "---------", winner: null, winLine: "", updatedAt: Date.now() }));
+    getEl("ttt-decline-btn").addEventListener("click", () => { if (auth.currentUser) db.ref("games/tictactoe").update({ status: "idle", invitedBy: null, updatedAt: Date.now() }); });
+    getEl("ttt-leave-btn").addEventListener("click", () => { if (auth.currentUser) db.ref("games/tictactoe").update({ status: "idle", invitedBy: null, board: "---------", winner: null, winLine: "", updatedAt: Date.now() }); });
     getEl("ttt-rematch-btn").addEventListener("click", () => {
-      if (!currentWho) return;
+      if (!currentWho || !auth.currentUser) return;
       const prevX = state.tictactoe.xPlayer || currentWho, nextX = getPartnerRole(prevX);
       db.ref("games/tictactoe").update({ status: "playing", xPlayer: nextX, oPlayer: prevX, turn: nextX, board: "---------", winner: null, winLine: "", updatedAt: Date.now() });
     });
@@ -2600,7 +2614,7 @@
     }
     document.querySelectorAll(".rps-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        if (!currentWho) return;
+        if (!currentWho || !auth.currentUser) return;
         const move = btn.dataset.move;
         db.ref("games/rps").transaction((curr) => {
           if (!curr || curr.status !== "playing") return curr;
@@ -2618,20 +2632,20 @@
       });
     });
     getEl("rps-invite-btn").addEventListener("click", () => {
-      if (!currentWho) return;
+      if (!currentWho || !auth.currentUser) return;
       const partner = getPartnerRole(currentWho);
       db.ref("games/rps").update({ status: "invited", invitedBy: currentWho, moves: { Him: "", Her: "" }, updatedAt: Date.now() })
         .then(() => { pushNotification({ type: "game_invite", game: "rps", from: currentWho, to: partner }); showToast("🎮", `RPS invite sent to ${getDisplayName(partner)}!`, { subtle: true, duration: 2400 }); });
     });
     getEl("rps-accept-btn").addEventListener("click", () => {
-      if (!currentWho) return;
+      if (!currentWho || !auth.currentUser) return;
       const inviter = state.rps.invitedBy || getPartnerRole(currentWho);
       db.ref("games/rps").update({ status: "playing", round: 1, moves: { Him: "", Her: "" }, lastResult: null, updatedAt: Date.now() })
         .then(() => pushNotification({ type: "game_accept", game: "rps", from: currentWho, to: inviter }));
     });
-    getEl("rps-decline-btn").addEventListener("click", () => db.ref("games/rps").update({ status: "idle", invitedBy: null, moves: { Him: "", Her: "" }, updatedAt: Date.now() }));
-    getEl("rps-leave-btn").addEventListener("click", () => db.ref("games/rps").update({ status: "idle", invitedBy: null, moves: { Him: "", Her: "" }, lastResult: null, updatedAt: Date.now() }));
-    getEl("rps-next-btn").addEventListener("click", () => db.ref("games/rps").update({ status: "playing", round: (Number(state.rps.round) || 1) + 1, moves: { Him: "", Her: "" }, lastResult: null, updatedAt: Date.now() }));
+    getEl("rps-decline-btn").addEventListener("click", () => { if (auth.currentUser) db.ref("games/rps").update({ status: "idle", invitedBy: null, moves: { Him: "", Her: "" }, updatedAt: Date.now() }); });
+    getEl("rps-leave-btn").addEventListener("click", () => { if (auth.currentUser) db.ref("games/rps").update({ status: "idle", invitedBy: null, moves: { Him: "", Her: "" }, lastResult: null, updatedAt: Date.now() }); });
+    getEl("rps-next-btn").addEventListener("click", () => { if (auth.currentUser) db.ref("games/rps").update({ status: "playing", round: (Number(state.rps.round) || 1) + 1, moves: { Him: "", Her: "" }, lastResult: null, updatedAt: Date.now() }); });
 
     // Single Player Games
     let memCards = [], memFlipped = [], memMatched = 0, memMoves = 0, memSeconds = 0, memLock = false, memTimer = null;
@@ -2675,7 +2689,7 @@
           if (memMatched === MEMORY_EMOJIS.length) {
             clearInterval(memTimer); memTimer = null; spawnHearts(10);
             showToast("🃏", `Memory cleared in ${memMoves} moves (${memSeconds}s)!`, { subtle: true, duration: 3200 });
-            if (currentWho) {
+            if (currentWho && auth.currentUser) {
               const prev = state.soloScores?.memory?.[currentWho];
               if (!prev || memMoves < prev.bestMoves || (memMoves === prev.bestMoves && memSeconds < prev.bestTime)) {
                 db.ref(`games/soloScores/memory/${currentWho}`).set({ bestMoves: memMoves, bestTime: memSeconds, updatedAt: Date.now() });
@@ -2708,7 +2722,7 @@
       } else if (reflexState === "ready") {
         const ms = Math.max(1, Math.round(performance.now() - reflexStartAt));
         reflexState = "idle";
-        const isRecord = currentWho && (!state.soloScores?.reflex?.[currentWho]?.bestMs || ms < state.soloScores.reflex[currentWho].bestMs);
+        const isRecord = currentWho && auth.currentUser && (!state.soloScores?.reflex?.[currentWho]?.bestMs || ms < state.soloScores.reflex[currentWho].bestMs);
         setReflexUI("", `${ms} ms! ⚡`, isRecord ? "New personal best! Tap to play again" : "Tap to try again");
         if (isRecord) db.ref(`games/soloScores/reflex/${currentWho}`).set({ bestMs: ms, updatedAt: Date.now() });
       }
@@ -2736,7 +2750,7 @@
         right.appendChild(badge);
         if (!pinned && key) {
           const del = document.createElement("button"); del.type = "button"; del.className = "icon-edit-btn"; del.textContent = "✕"; del.title = "Delete";
-          del.addEventListener("click", () => { if (confirm(`Delete "${title}"?`)) db.ref(`countdowns/${key}`).remove(); });
+          del.addEventListener("click", () => { if (auth.currentUser && confirm(`Delete "${title}"?`)) db.ref(`countdowns/${key}`).remove(); });
           right.appendChild(del);
         }
         row.appendChild(left); row.appendChild(right);
@@ -2748,7 +2762,7 @@
     getEl("countdown-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const title = getEl("cd-title-input").value.trim(), date = getEl("cd-date-input").value, emoji = getEl("cd-emoji-input").value.trim() || "🎉";
-      if (!title || !date || !currentWho) return;
+      if (!title || !date || !currentWho || !auth.currentUser) return;
       db.ref("countdowns").push({ title, date, emoji, by: currentWho, timestamp: Date.now() });
       getEl("cd-title-input").value = ""; getEl("cd-date-input").value = "";
       showToast("🗓️", "Countdown added!", { subtle: true, duration: 2000 });
@@ -2785,7 +2799,7 @@
     }));
     getEl("doodle-clear-btn").addEventListener("click", resetDoodleCanvas);
     getEl("doodle-save-btn").addEventListener("click", () => {
-      if (!currentWho) return;
+      if (!currentWho || !auth.currentUser) return;
       if (!hasDrawn) { showToast("🎨", "Draw something first!", { subtle: true, duration: 2000 }); return; }
       const saveBtn = getEl("doodle-save-btn");
       saveBtn.disabled = true;
@@ -2813,7 +2827,7 @@
         meta.appendChild(txt);
         if (currentWho && d.by === currentWho && d._key) {
           const del = document.createElement("button"); del.type = "button"; del.className = "icon-edit-btn"; del.textContent = "✕";
-          del.addEventListener("click", () => { if (confirm("Delete this sketch?")) db.ref(`doodles/${d._key}`).remove(); });
+          del.addEventListener("click", () => { if (auth.currentUser && confirm("Delete this sketch?")) db.ref(`doodles/${d._key}`).remove(); });
           meta.appendChild(del);
         }
         card.appendChild(img); card.appendChild(meta); gal.appendChild(card);
@@ -2869,6 +2883,7 @@
     }
     getEl("settings-names-form").addEventListener("submit", (e) => {
       e.preventDefault();
+      if (!auth.currentUser) return;
       const himName = getEl("name-him-input").value.trim(), herName = getEl("name-her-input").value.trim();
       if (!himName || !herName) return;
       db.ref("settings/names").set({ Him: himName, Her: herName }).then(() => showToast("✎", "Display names updated for both accounts!", { subtle: true, duration: 2400 }));
@@ -2937,7 +2952,7 @@
     loveNoBtn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); dodgeNoButton(); } });
     loveYesBtn.addEventListener("click", () => {
       const dodges = noAttempts; spawnCelebrationBurst();
-      if (!isQuestionPreview) {
+      if (!isQuestionPreview && auth.currentUser) {
         const qText = (state.specialQuestion.questionText || DEFAULT_QUESTION_TEXT).trim() || DEFAULT_QUESTION_TEXT;
         db.ref("specialQuestion").update({ answered: true, answer: "Yes", noAttempts: dodges, answeredAt: Date.now(), questionText: qText });
         pushNotification({ type: "question", from: currentWho || "Her", to: "Him", answer: "Yes", noAttempts: dodges, questionText: qText });
@@ -2970,6 +2985,7 @@
     });
 
     function checkAndShowSpecialQuestion() {
+      if (!auth.currentUser) return;
       db.ref("specialQuestion").once("value").then((snap) => {
         const val = snap.val() || {};
         state.specialQuestion = { answered: Boolean(val.answered), answer: val.answer || null, noAttempts: Number(val.noAttempts) || 0, answeredAt: val.answeredAt || null, questionText: val.questionText || DEFAULT_QUESTION_TEXT };
@@ -2995,149 +3011,200 @@
     }
     getEl("q-preview-btn").addEventListener("click", () => openLoveModal(true));
     getEl("q-reset-btn").addEventListener("click", () => {
-      if (!confirm(`Reset so ${getDisplayName("Her")} sees the question again on next unlock?`)) return;
+      if (!auth.currentUser || !confirm(`Reset so ${getDisplayName("Her")} sees the question again on next unlock?`)) return;
       db.ref("specialQuestion").update({ answered: false, answer: null, noAttempts: 0, answeredAt: null })
         .then(() => showToast("💌", "Question reset!", { subtle: true, duration: 2400 }));
     });
     getEl("q-admin-form").addEventListener("submit", (e) => {
-      e.preventDefault(); const txt = getEl("q-admin-input").value.trim(); if (!txt) return;
+      e.preventDefault();
+      if (!auth.currentUser) return;
+      const txt = getEl("q-admin-input").value.trim(); if (!txt) return;
       db.ref("specialQuestion").update({ questionText: txt }).then(() => showToast("✎", "Question updated!", { subtle: true, duration: 2000 }));
     });
 
-    // Firebase Listeners
-    db.ref("settings/names").on("value", (snap) => {
-      const val = snap.val() || {};
-      state.names = { Him: val.Him || DEFAULT_NAMES.Him, Her: val.Her || DEFAULT_NAMES.Her };
-      if (currentWho) applyDynamicNames();
-    });
-    db.ref("specialQuestion").on("value", (snap) => {
-      const val = snap.val() || {};
-      state.specialQuestion = { answered: Boolean(val.answered), answer: val.answer || null, noAttempts: Number(val.noAttempts) || 0, answeredAt: val.answeredAt || null, questionText: val.questionText || DEFAULT_QUESTION_TEXT };
-      renderQuestionAdmin();
-    });
-    db.ref("liveStatus").on("value", (snap) => {
-      const val = snap.val() || {};
-      state.liveStatus = {
-        Him: { text: val.Him?.text || "✨ Vibing quietly", updatedAt: val.Him?.updatedAt || null, online: Boolean(val.Him?.online), lastSeen: val.Him?.lastSeen || null },
-        Her: { text: val.Her?.text || "🩷 Doing her thing", updatedAt: val.Her?.updatedAt || null, online: Boolean(val.Her?.online), lastSeen: val.Her?.lastSeen || null }
-      };
-      renderPresenceAndStatus();
-    });
-    db.ref("notes").on("value", (snap) => {
-      const val = snap.val() || {};
-      state.notes = Object.keys(val).map((k) => ({ ...val[k], _key: k }));
-      renderJournalFeed(false);
-      if (activePanel === "calendar-panel") renderMoodCalendar();
-    });
-    db.ref("missPing").on("value", (snap) => {
-      const val = snap.val() || {};
-      state.missPing = { total: Number(val.total) || 0, by: val.by || null, timestamp: val.timestamp || null };
-      renderMissPing();
-    });
-    db.ref("bucketList").on("value", (snap) => {
-      const val = snap.val() || {};
-      state.bucketList = Object.keys(val).map((k) => ({ ...val[k], _key: k }));
-      renderBucketList(false);
-    });
-    db.ref("games/tictactoe").on("value", (snap) => {
-      const val = snap.val() || {};
-      state.tictactoe = { status: val.status || "idle", invitedBy: val.invitedBy || null, turn: val.turn || null, xPlayer: val.xPlayer || null, oPlayer: val.oPlayer || null, board: val.board || "---------", winner: val.winner || null, winLine: val.winLine || "", scores: val.scores || { Him: 0, Her: 0, draw: 0 } };
-      renderTicTacToe();
-    });
-    db.ref("games/rps").on("value", (snap) => {
-      const val = snap.val() || {};
-      state.rps = { status: val.status || "idle", invitedBy: val.invitedBy || null, round: Number(val.round) || 1, moves: val.moves || { Him: "", Her: "" }, lastResult: val.lastResult || null, scores: val.scores || { Him: 0, Her: 0, draw: 0 } };
-      renderRps();
-    });
-    db.ref("games/soloScores").on("value", (snap) => {
-      const val = snap.val() || {};
-      state.soloScores = { memory: val.memory || {}, reflex: val.reflex || {} };
-      renderSoloLeaderboards();
-    });
-    db.ref("countdowns").on("value", (snap) => {
-      const val = snap.val() || {};
-      state.countdowns = Object.keys(val).map((k) => ({ ...val[k], _key: k }));
-      renderCountdowns();
-    });
-    db.ref("doodles").limitToLast(20).on("value", (snap) => {
-      const val = snap.val() || {};
-      state.doodles = Object.keys(val).map((k) => ({ ...val[k], _key: k }));
-      if (activePanel === "doodle-panel") renderDoodleGallery();
-    });
-    db.ref("dm/messages").limitToLast(100).on("value", (snap) => {
-      const val = snap.val() || {};
-      state.dmMessages = Object.keys(val).map((k) => ({ ...val[k], _key: k }));
-      renderDmMessages(!dmHasLoadedInitial);
-      dmHasLoadedInitial = true;
-      markDmSeen();
-    });
-    db.ref("dm/pinned").on("value", (snap) => {
-      state.dmPinned = snap.val() || null;
-      renderDmPinned();
-    });
-    db.ref("dm/typing").on("value", (snap) => {
-      const val = snap.val() || {};
-      state.dmTyping = {
-        Him: val.Him?.typing ? (Number(val.Him.updatedAt) || 0) : 0,
-        Her: val.Her?.typing ? (Number(val.Her.updatedAt) || 0) : 0
-      };
-      renderDmHeader();
-    });
-    db.ref("dm/seen").on("value", (snap) => {
-      const val = snap.val() || {};
-      state.dmSeen = {
-        Him: Number(val.Him) || 0,
-        Her: Number(val.Her) || 0
-      };
-      renderDmMessages(false);
-    });
-    db.ref("notifications").limitToLast(60).on("value", (snap) => {
-      const val = snap.val() || {};
-      const items = Object.keys(val).map((k) => ({ ...val[k], _key: k }));
-      state.notifications = items;
-      if (!hasLoadedInitialNotifs) {
-        items.forEach((n) => knownNotifKeys.add(n._key));
-        hasLoadedInitialNotifs = true;
-      } else {
-        items.forEach((n) => {
-          if (!knownNotifKeys.has(n._key)) {
-            knownNotifKeys.add(n._key);
-            if (currentWho && n.to === currentWho && !n.read) {
-              playNotifChime();
-              showToast(getNotifIcon(n), formatNotifMessage(n), { onClick: () => openNotificationTarget(n), duration: 5500 });
-              maybeFireBrowserNotification(n);
-            }
-          }
-        });
-      }
-      renderNotifications();
-    });
+    // Firebase Listeners (hanya aktif setelah login Firebase Auth)
+    let dbSubscriptions = [];
+    function listenDb(query, callback) {
+      query.on("value", callback);
+      dbSubscriptions.push({ query, callback });
+    }
+    function detachDbListeners() {
+      dbSubscriptions.forEach(({ query, callback }) => query.off("value", callback));
+      dbSubscriptions = [];
+    }
+    function attachDbListeners() {
+      if (dbSubscriptions.length > 0) return;
 
-    // Auth / Lock
+      listenDb(db.ref("settings/names"), (snap) => {
+        const val = snap.val() || {};
+        state.names = { Him: val.Him || DEFAULT_NAMES.Him, Her: val.Her || DEFAULT_NAMES.Her };
+        if (currentWho) applyDynamicNames();
+      });
+      listenDb(db.ref("specialQuestion"), (snap) => {
+        const val = snap.val() || {};
+        state.specialQuestion = { answered: Boolean(val.answered), answer: val.answer || null, noAttempts: Number(val.noAttempts) || 0, answeredAt: val.answeredAt || null, questionText: val.questionText || DEFAULT_QUESTION_TEXT };
+        renderQuestionAdmin();
+      });
+      listenDb(db.ref("liveStatus"), (snap) => {
+        const val = snap.val() || {};
+        state.liveStatus = {
+          Him: { text: val.Him?.text || "✨ Vibing quietly", updatedAt: val.Him?.updatedAt || null, online: Boolean(val.Him?.online), lastSeen: val.Him?.lastSeen || null },
+          Her: { text: val.Her?.text || "🩷 Doing her thing", updatedAt: val.Her?.updatedAt || null, online: Boolean(val.Her?.online), lastSeen: val.Her?.lastSeen || null }
+        };
+        renderPresenceAndStatus();
+      });
+      listenDb(db.ref("notes"), (snap) => {
+        const val = snap.val() || {};
+        state.notes = Object.keys(val).map((k) => ({ ...val[k], _key: k }));
+        renderJournalFeed(false);
+        if (activePanel === "calendar-panel") renderMoodCalendar();
+      });
+      listenDb(db.ref("missPing"), (snap) => {
+        const val = snap.val() || {};
+        state.missPing = { total: Number(val.total) || 0, by: val.by || null, timestamp: val.timestamp || null };
+        renderMissPing();
+      });
+      listenDb(db.ref("bucketList"), (snap) => {
+        const val = snap.val() || {};
+        state.bucketList = Object.keys(val).map((k) => ({ ...val[k], _key: k }));
+        renderBucketList(false);
+      });
+      listenDb(db.ref("games/tictactoe"), (snap) => {
+        const val = snap.val() || {};
+        state.tictactoe = { status: val.status || "idle", invitedBy: val.invitedBy || null, turn: val.turn || null, xPlayer: val.xPlayer || null, oPlayer: val.oPlayer || null, board: val.board || "---------", winner: val.winner || null, winLine: val.winLine || "", scores: val.scores || { Him: 0, Her: 0, draw: 0 } };
+        renderTicTacToe();
+      });
+      listenDb(db.ref("games/rps"), (snap) => {
+        const val = snap.val() || {};
+        state.rps = { status: val.status || "idle", invitedBy: val.invitedBy || null, round: Number(val.round) || 1, moves: val.moves || { Him: "", Her: "" }, lastResult: val.lastResult || null, scores: val.scores || { Him: 0, Her: 0, draw: 0 } };
+        renderRps();
+      });
+      listenDb(db.ref("games/soloScores"), (snap) => {
+        const val = snap.val() || {};
+        state.soloScores = { memory: val.memory || {}, reflex: val.reflex || {} };
+        renderSoloLeaderboards();
+      });
+      listenDb(db.ref("countdowns"), (snap) => {
+        const val = snap.val() || {};
+        state.countdowns = Object.keys(val).map((k) => ({ ...val[k], _key: k }));
+        renderCountdowns();
+      });
+      listenDb(db.ref("doodles").limitToLast(20), (snap) => {
+        const val = snap.val() || {};
+        state.doodles = Object.keys(val).map((k) => ({ ...val[k], _key: k }));
+        if (activePanel === "doodle-panel") renderDoodleGallery();
+      });
+      listenDb(db.ref("dm/messages").limitToLast(100), (snap) => {
+        const val = snap.val() || {};
+        state.dmMessages = Object.keys(val).map((k) => ({ ...val[k], _key: k }));
+        renderDmMessages(!dmHasLoadedInitial);
+        dmHasLoadedInitial = true;
+        markDmSeen();
+      });
+      listenDb(db.ref("dm/pinned"), (snap) => {
+        state.dmPinned = snap.val() || null;
+        renderDmPinned();
+      });
+      listenDb(db.ref("dm/typing"), (snap) => {
+        const val = snap.val() || {};
+        state.dmTyping = {
+          Him: val.Him?.typing ? (Number(val.Him.updatedAt) || 0) : 0,
+          Her: val.Her?.typing ? (Number(val.Her.updatedAt) || 0) : 0
+        };
+        renderDmHeader();
+      });
+      listenDb(db.ref("dm/seen"), (snap) => {
+        const val = snap.val() || {};
+        state.dmSeen = {
+          Him: Number(val.Him) || 0,
+          Her: Number(val.Her) || 0
+        };
+        renderDmMessages(false);
+      });
+      listenDb(db.ref("notifications").limitToLast(60), (snap) => {
+        const val = snap.val() || {};
+        const items = Object.keys(val).map((k) => ({ ...val[k], _key: k }));
+        state.notifications = items;
+        if (!hasLoadedInitialNotifs) {
+          items.forEach((n) => knownNotifKeys.add(n._key));
+          hasLoadedInitialNotifs = true;
+        } else {
+          items.forEach((n) => {
+            if (!knownNotifKeys.has(n._key)) {
+              knownNotifKeys.add(n._key);
+              if (currentWho && n.to === currentWho && !n.read) {
+                playNotifChime();
+                showToast(getNotifIcon(n), formatNotifMessage(n), { onClick: () => openNotificationTarget(n), duration: 5500 });
+                maybeFireBrowserNotification(n);
+              }
+            }
+          });
+        }
+        renderNotifications();
+      });
+    }
+
+    // Auth / Lock (Firebase Auth)
     togglePassBtn.addEventListener("click", () => {
       const hidden = passwordInput.type === "password";
       passwordInput.type = hidden ? "text" : "password";
       togglePassBtn.textContent = hidden ? "🙈" : "👁";
     });
     function showUnlocked(role) {
+      if (currentWho === role) return;
       currentWho = role; editingNoteKey = null; replyingNoteKey = null; editingBucketKey = null;
       dmActiveKey = null; dmSecretMode = false; clearDmComposerMode(); syncDmSecretUI();
       notifPanel.classList.remove("open");
-      state.notifications.forEach((n) => knownNotifKeys.add(n._key));
       document.body.classList.remove("role-Him", "role-Her");
       document.body.classList.add(`role-${role}`);
       getEl("room-banner").className = `glass room-banner ${role === "Her" ? "her-room" : "him-room"}`;
       lockScreen.style.display = "none"; appSpace.style.display = "block";
+      attachDbListeners();
       switchPanel("home-panel"); applyDynamicNames(); updateAlertButtons();
       renderPresenceAndStatus(); renderCountdowns(); renderDoodleGallery(); renderMoodCalendar();
       renderDmHeader(); renderDmPinned(); renderDmMessages(true); markDmSeen();
       startPresenceForRole(role); setMusicState(true);
       if (role === "Her") checkAndShowSpecialQuestion(); else closeLoveModal();
     }
-    function showLocked() {
-      setDmTyping(currentWho, false);
-      stopPresenceForRole(currentWho);
-      currentWho = null; editingNoteKey = null; replyingNoteKey = null; editingBucketKey = null;
+    async function showLocked(shouldSignOut = true) {
+      const prevRole = currentWho;
+      currentWho = null;
+      if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+      if (dmTypingTimeout) { clearTimeout(dmTypingTimeout); dmTypingTimeout = null; }
+      dmLastTypingPush = 0;
+
+      if (prevRole && auth.currentUser) {
+        try {
+          await Promise.allSettled([
+            db.ref(`dm/typing/${prevRole}`).onDisconnect().cancel(),
+            db.ref(`liveStatus/${prevRole}`).onDisconnect().cancel(),
+            db.ref(`dm/typing/${prevRole}`).remove(),
+            db.ref(`liveStatus/${prevRole}`).update({ online: false, lastSeen: Date.now() })
+          ]);
+        } catch {}
+      }
+
+      detachDbListeners();
+      hasLoadedInitialNotifs = false;
+      knownNotifKeys.clear();
+      dmHasLoadedInitial = false;
+      dmLastMsgCount = 0;
+
+      state.notes = [];
+      state.bucketList = [];
+      state.notifications = [];
+      state.countdowns = [];
+      state.doodles = [];
+      state.dmMessages = [];
+      state.dmPinned = null;
+      state.dmTyping = { Him: 0, Her: 0 };
+      state.dmSeen = { Him: 0, Her: 0 };
+
+      if (shouldSignOut && auth.currentUser) {
+        try { await auth.signOut(); } catch {}
+      }
+
+      editingNoteKey = null; replyingNoteKey = null; editingBucketKey = null;
       dmActiveKey = null; dmSecretMode = false; dmRevealedKeys.clear(); clearDmComposerMode(); syncDmSecretUI();
       dmInput.value = "";
       if (reflexTimer) { clearTimeout(reflexTimer); reflexTimer = null; }
@@ -3147,26 +3214,45 @@
       closeDrawer(); closeLoveModal(); notifPanel.classList.remove("open");
       setMusicState(false); document.body.classList.remove("role-Him", "role-Her");
       appSpace.style.display = "none"; lockScreen.style.display = "block";
+      if (emailInput) emailInput.value = "";
       passwordInput.value = ""; passwordInput.type = "password"; togglePassBtn.textContent = "👁";
-      errorMsg.textContent = ""; updateInviteBadges(); renderNotifications();
+      errorMsg.textContent = "";
+      renderDmPinned(); renderDmMessages(false); renderJournalFeed(true); renderDoodleGallery();
+      updateInviteBadges(); renderNotifications();
     }
-    getEl("drawer-lock-btn").addEventListener("click", showLocked);
-    getEl("settings-lock-btn").addEventListener("click", showLocked);
+    getEl("drawer-lock-btn").addEventListener("click", () => showLocked(true));
+    getEl("settings-lock-btn").addEventListener("click", () => showLocked(true));
+
+    auth.onAuthStateChanged((user) => {
+      if (!user) return;
+      const role = ROLE_BY_UID[user.uid];
+      if (!role) return;
+      if (currentWho !== role) showUnlocked(role);
+    });
 
     lockForm.addEventListener("submit", async (e) => {
       e.preventDefault(); errorMsg.textContent = "";
+      const email = emailInput.value.trim();
       unlockSubmitBtn.disabled = true; unlockSubmitBtn.textContent = "Checking...";
       try {
-        const res = await fetch("/.netlify/functions/verify", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ passcode: passwordInput.value })
-        });
-        const data = await res.json();
-        if (res.ok && data.success && data.role) showUnlocked(data.role);
-        else errorMsg.textContent = data.message || "Wrong passcode. Access denied.";
-      } catch {
-        errorMsg.textContent = "Failed to connect to server. Deploy to Netlify or run Netlify Dev.";
+        const cred = await auth.signInWithEmailAndPassword(email, passwordInput.value);
+        const role = ROLE_BY_UID[cred.user.uid];
+        if (!role) {
+          await auth.signOut();
+          errorMsg.textContent = "Akun ini tidak diizinkan masuk ke ruang ini.";
+          return;
+        }
+        if (currentWho !== role) showUnlocked(role);
+      } catch (err) {
+        if (err && ["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-email"].includes(err.code)) {
+          errorMsg.textContent = "Email atau password salah.";
+        } else if (err && err.code === "auth/too-many-requests") {
+          errorMsg.textContent = "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
+        } else if (err && err.code === "auth/network-request-failed") {
+          errorMsg.textContent = "Koneksi internet bermasalah. Coba lagi ya.";
+        } else {
+          errorMsg.textContent = "Gagal login ke Firebase. Cek kembali akun dan koneksi.";
+        }
       } finally {
         unlockSubmitBtn.disabled = false; unlockSubmitBtn.textContent = "Unlock";
       }
